@@ -256,3 +256,8 @@ export PATH="/Users/gateswang/.local/bin:$PATH"
 
 # OpenClaw Completion
 [ -f "/Users/gateswang/.openclaw/completions/openclaw.zsh" ] && source "/Users/gateswang/.openclaw/completions/openclaw.zsh"
+
+# OPAM environment for OCaml tools such as utop.
+if (( $+commands[opam] )); then
+  eval "$(opam env)"
+fi
