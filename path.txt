@@ -2,6 +2,7 @@
 /Users/gateswang/Library/Application Support/reflex/bun/bin
 /Users/gateswang/google-cloud-sdk/bin
 /opt/homebrew/opt/python@3.14/bin
+/opt/homebrew/opt/tfenv/bin
 /opt/homebrew/opt/zellij/bin
 /System/Cryptexes/App/usr/bin
 /Users/gateswang/go/bin

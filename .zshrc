@@ -197,6 +197,7 @@ source "$config_dir/kube/argocd.zsh"
 
 # Infra
 source "$config_dir/infra/docker.zsh"
+source "$config_dir/infra/multipass.zsh"
 source "$config_dir/infra/prom.zsh"
 source "$config_dir/infra/terraform.zsh"
 source "$config_dir/infra/packer.zsh"
@@ -261,3 +262,8 @@ export PATH="/Users/gateswang/.local/bin:$PATH"
 if (( $+commands[opam] )); then
   eval "$(opam env)"
 fi
+
+# Let Git honor core.pager or PAGER instead of an inherited GIT_PAGER override.
+unset GIT_PAGER
+# Aqua-managed tools used by projects with aqua.yaml.
+export PATH="${AQUA_ROOT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/aquaproj-aqua}/bin:$PATH"

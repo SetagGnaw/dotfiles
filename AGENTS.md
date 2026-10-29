@@ -8,7 +8,7 @@ This repository manages local shell, editor, and Zellij configuration.
 - Core shell snippets sit at the repo root: `navigation.zsh`, `shortcuts.zsh`, `config.zsh`, `history.zsh`, `completion.zsh`, `chrome.zsh`, `git.zsh`, `github.zsh`, `transfer.zsh`, `build-tools.zsh`, `huggingface.zsh`, `zellij.zsh`.
 - `history.zsh` owns everything history-related: HISTFILE/sizes/options, the hooks that persist only commands that ran and exited 0 (`zshaddhistory` + `preexec` + `precmd`, `print -Sr` then `fc -AI`), the `history-list-*` / `history-prune-*` helpers, and the `^R`/`^S` fallback search keys. It must be sourced before `completion.zsh`, whose `fzf --zsh` rebinds `^R`; never add an explicit `fc -R "$HISTFILE"` (interactive zsh reads it itself after the rc files, so that double-loads history).
 - `genai/` groups AI CLI helpers and local model servers, one file per tool: `codex.zsh`, `cursor.zsh`, `claude.zsh`, `skills.zsh` (Claude Code skill management), `agent-browser.zsh`, `litellm.zsh`, and `ollama.zsh`.
-- `infra/` groups infrastructure tooling (`docker.zsh`, `packer.zsh`, `prom.zsh`, `terraform.zsh`).
+- `infra/` groups infrastructure tooling (`docker.zsh`, `multipass.zsh`, `packer.zsh`, `prom.zsh`, `terraform.zsh`).
 - `cloud/` groups cloud SDKs (`aws.zsh`, `gcp.zsh`, `oci.zsh`).
 - `languages/` groups language toolchains (`python.zsh`, `java.zsh`, `javascript.zsh`).
 - `kube/` groups Kubernetes helpers. `common.zsh` defines `_kf_*` fzf helpers and must be sourced before `fuzzy.zsh` / `neat.zsh` / `argocd.zsh`; the order is enforced by `.zshrc`. `argocd.zsh` provides the `af*` fuzzy ArgoCD helpers and reuses `_kf_fzf` / `_kf_confirm` / `_kf_save`.

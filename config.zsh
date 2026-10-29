@@ -32,7 +32,12 @@ function rc(){
 
 function rz(){
   unset _comp_setup
-  source $ZSHPATH && echo "sourced .zshrc at $ZSHPATH"
+  source "$ZSHPATH" || return
+  rehash
+  if command -v opam >/dev/null 2>&1; then
+    eval "$(opam env)"
+  fi
+  echo "sourced .zshrc at $ZSHPATH"
 }
 
 function rccache(){
@@ -42,11 +47,28 @@ function rccache(){
   echo "cleared zsh completion cache at $cache/completions/"
 }
 
+function brewsync(){
+  command brew bundle dump \
+    --file "$CONFIGPATH/Brewfile" \
+    --force \
+    --no-describe \
+    --formula \
+    --cask \
+    --tap \
+    --mas \
+    --vscode \
+    --go \
+    --cargo \
+    --uv \
+    --krew \
+    --npm
+}
+
 _fn_tagged_lines(){
   local -A tags
   local -a groups=(
     "rc:       rc rz rccache fns als"
-    "shell:    ppath cp2 wtf portkill"
+    "shell:    ppath cp2 wtf portkill brewsync"
     "nav:      mkcd mkcd.. qcd"
     "aws:      prof freetier"
     "github:   ghauth ghdelete ghinit ghcreate"
