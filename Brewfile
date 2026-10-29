@@ -50,6 +50,7 @@ brew "kubeseal"
 brew "librsvg"
 brew "lua"
 brew "luarocks"
+brew "mtr"
 brew "neovim"
 brew "netcat"
 brew "node@24", link: true
@@ -85,7 +86,6 @@ cask "basictex"
 cask "cloudflare-warp"
 cask "crystalfetch"
 cask "goreleaser/tap/goreleaser", trusted: true
-cask "multipass"
 cask "mysqlworkbench"
 cask "pgadmin4"
 cask "redis-stack/redis-stack/redis-stack-server", trusted: true
