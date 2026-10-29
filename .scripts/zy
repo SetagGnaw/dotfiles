@@ -35,7 +35,7 @@ trap 'rm -rf "$layout_dir"' EXIT
   echo '    pane split_direction="vertical" {'
   for ((i = 1; i <= agy_count; i++)); do
     echo '        pane command="agy" {'
-    echo '            args "--dangerously-skip-permissions"'
+    echo '            args "--mode" "auto" "--dangerously-skip-permissions"'
     echo "        }"
   done
   echo "        pane"

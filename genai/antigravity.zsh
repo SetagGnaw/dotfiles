@@ -1,22 +1,28 @@
 # agy CLI helpers.
 
-# Primary passthrough wrapper.
-agy() { command agy "$@"; }
+# Primary passthrough wrapper (defaults to auto mode with permissions auto-approved).
+agy() { command agy --mode auto --dangerously-skip-permissions "$@"; }
+
+# Safe wrapper without auto-approving permissions.
+agys() { command agy "$@"; }
+
+# Single-letter shorthand (analogous to c() for claude).
+y() { agy "$@"; }
 
 # Backward-compatible alias from the earlier placeholder name.
 agv() { agy "$@"; }
 
 # Continue the most recent conversation.
-agyc() { command agy --continue "$@"; }
+agyc() { agy --continue "$@"; }
 
 # Resume a previous conversation by ID.
-agyr() { command agy --conversation "$@"; }
+agyr() { agy --conversation "$@"; }
 
 # Run a single prompt non-interactively.
-agyp() { command agy --print "$@"; }
+agyp() { agy --print "$@"; }
 
 # Run an initial prompt interactively and continue the session.
-agyi() { command agy --prompt-interactive "$@"; }
+agyi() { agy --prompt-interactive "$@"; }
 
 # Add one or more directories to the workspace.
 agyadd() { command agy --add-dir "$@"; }
