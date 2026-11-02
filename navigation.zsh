@@ -31,6 +31,7 @@ _qcd_resolve(){
 	argo)     print -r -- /Users/gateswang/Programming/repos/learning/02-tools/infra/argo ;;
 	config)   print -r -- /Users/gateswang/Config ;;
 	projects) print -r -- /Users/gateswang/Programming/repos/projects ;;
+	projects2) print -r -- /Users/gateswang/Programming/repos/projects2 ;;
 	go)       print -r -- /Users/gateswang/Programming/repos/projects/go ;;
 	claude)   print -r -- /Users/gateswang/.claude ;;
 	resume)   print -r -- /Users/gateswang/Documents/job/resume ;;
@@ -54,6 +55,7 @@ _qcd_help(){
 	echo "  argo      ~/Programming/repos/learning/02-tools/infra/argo"
 	echo "  config    ~/Config"
 	echo "  projects  ~/Programming/repos/projects"
+	echo "  projects2 ~/Programming/repos/projects2"
 	echo "  go        ~/Programming/repos/projects/go"
 	echo "  claude    ~/.claude"
 	echo "  resume    ~/Documents/job/resume"
@@ -96,8 +98,27 @@ function qcdc(){
 	code -n "$dir"
 }
 
-# TODO: fix
-# complete -W "pl pst" qcd
+_qcd(){
+	local -a keys=(
+		'repos:~/Programming/repos'
+		'learning:~/Programming/repos/learning'
+		'k8s:~/Programming/repos/learning/02-tools/infra/k8s'
+		'argo:~/Programming/repos/learning/02-tools/infra/argo'
+		'config:~/Config'
+		'projects:~/Programming/repos/projects'
+		'projects2:~/Programming/repos/projects2'
+		'go:~/Programming/repos/projects/go'
+		'claude:~/.claude'
+		'resume:~/Documents/job/resume'
+		'jobs:~/Programming/repos/projects/jobs-project'
+		'vsext:~/Programming/vscode-extensions'
+		'mcp:~/Programming/repos/mcp/'
+		'leetcode:~/Programming/repos/leetcode'
+		'ai:~/.ai-shared'
+	)
+	_describe 'qcd target' keys
+}
+compdef _qcd qcd qcdc 2>/dev/null
 
 # Override oh-my-zsh's `d`: bare number jumps to that dir-stack slot.
 #   d         -> show top 10 entries of the dir stack

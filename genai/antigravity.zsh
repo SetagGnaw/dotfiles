@@ -52,6 +52,3 @@ agyconfig() {
 agyconf() { (cd "$HOME/Config" && zy "$@"); }
 # Same as agyconf but without zellij: run agy directly in ~/Config.
 agyconfp() { (cd "$HOME/Config" && agy "$@"); }
-
-# Run agy with auto-approved permissions.
-agyd() { command agy --dangerously-skip-permissions "$@"; }

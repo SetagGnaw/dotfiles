@@ -69,7 +69,7 @@ _fn_tagged_lines(){
   local -a groups=(
     "rc:       rc rz rccache fns als"
     "shell:    ppath cp2 wtf portkill brewsync"
-    "nav:      mkcd mkcd.. qcd"
+    "nav:      mkcd mkcd.. qcd qcdc"
     "aws:      prof freetier"
     "github:   ghauth ghdelete ghinit ghcreate"
     "git:      gra gc gca gall gch gchb gcot gcoo gs gl gl1 glr gpl grst gr grt grth"
