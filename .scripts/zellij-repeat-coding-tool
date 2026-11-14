@@ -1,0 +1,217 @@
+#!/bin/zsh
+
+# Repeat the coding tool running in the pane (or tab) that launched this one.
+
+setopt no_unset pipe_fail
+
+self_id="${ZELLIJ_PANE_ID:-}"
+[[ -n "$self_id" ]] || exit 1
+fallback_focus_id=""
+
+# A failed Run action otherwise leaves a held helper pane behind.
+cleanup() {
+  local exit_code=$?
+  trap - EXIT HUP INT TERM
+  if (( exit_code != 0 )); then
+    if [[ -n "$fallback_focus_id" ]]; then
+      zellij action focus-pane-id "$fallback_focus_id" >/dev/null 2>&1 || true
+    fi
+    zellij action close-pane --pane-id "$self_id" >/dev/null 2>&1 || true
+  fi
+  return "$exit_code"
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+candidate_panes=""
+for _ in {1..50}; do
+  panes="$(zellij action list-panes --all --json 2>/dev/null)" || exit 1
+  candidate_panes="$({ print -r -- "$panes" } | jq -c --arg self "$self_id" '
+    . as $panes
+    | ($panes
+        | map(select(.is_plugin == false and (.id | tostring) == $self))
+        | first) as $me
+    | if $me == null then
+        empty
+      else
+        $panes
+        | map(select(
+            .is_plugin == false
+            and (.id | tostring) != $self
+            and .tab_id == $me.tab_id
+          ))
+        | map(. + {
+            __focused: (if .is_focused then 0 else 1 end),
+            __collapsed: (if .pane_rows <= 1 then 1 else 0 end),
+            __dx: (
+              if .pane_x >= ($me.pane_x + $me.pane_columns) then
+                .pane_x - ($me.pane_x + $me.pane_columns)
+              elif $me.pane_x >= (.pane_x + .pane_columns) then
+                $me.pane_x - (.pane_x + .pane_columns)
+              else
+                0
+              end
+            ),
+            __dy: (
+              if .pane_y >= ($me.pane_y + $me.pane_rows) then
+                .pane_y - ($me.pane_y + $me.pane_rows)
+              elif $me.pane_y >= (.pane_y + .pane_rows) then
+                $me.pane_y - (.pane_y + .pane_rows)
+              else
+                0
+              end
+            ),
+            __dsize: (
+              ((.pane_columns - $me.pane_columns) | fabs)
+              + ((.pane_rows - $me.pane_rows) | fabs)
+            ),
+            __same_col: (
+              if .pane_x == $me.pane_x and .pane_columns == $me.pane_columns then 0 else 1 end
+            ),
+            __above: (if .pane_y <= $me.pane_y then 0 else 1 end)
+          })
+        | sort_by([.__focused, .__collapsed, .__same_col, (.__dx + .__dy), .__dsize, .__above, .id])
+        | .[]
+      end
+  ')" || exit 1
+  [[ -n "$candidate_panes" ]] && break
+  sleep 0.02
+done
+
+if [[ -z "$candidate_panes" ]]; then
+  exit 1
+fi
+
+coding_tool=""
+tokens=()
+tool_pattern='aider|agy|amp|antigravity|auggie|claude|codex|copilot|crush|cursor-agent|droid|gemini|goose|kiro-cli|kimi|openclaw|opencode|qwen|qwen-code|roo-code'
+runtime_pattern='node|nodejs|bun|deno|python|python[0-9.]*'
+
+find_tool() {
+  local count=$# i=1 tok prog base
+  while (( i <= count )); do
+    tok="${@[i]}"
+    if [[ -z "$tok" || "$tok" == [A-Za-z_][A-Za-z0-9_]*=* || "${tok:t}" == (env|command|nohup) ]]; then
+      (( i++ ))
+      continue
+    fi
+    if [[ "${tok:t}" == (${~runtime_pattern}) ]]; then
+      (( i++ ))
+      while (( i <= count )) && [[ "${@[i]}" == -* ]]; do
+        (( i++ ))
+      done
+      continue
+    fi
+    break
+  done
+
+  (( i <= count )) || return 1
+  prog="${@[i]}"
+  base="${${prog:t}%.exe}"
+  [[ "$base" == (${~tool_pattern}) ]] || return 1
+
+  local -a rest
+  rest=("${@[$((i + 1)),-1]}")
+
+  # Skip non-interactive helper/daemon subprocesses spawned by coding tools.
+  if [[ "$base" == "codex" && "${rest[1]:-}" == (app-server|exec) ]]; then
+    return 1
+  fi
+  if [[ "$base" == (agy|antigravity) ]] && (( ${rest[(I)(--hub|--server)]} > 0 )); then
+    return 1
+  fi
+
+  # cursor-agent re-execs node with `exec -a "$0" "$NODE_BIN" [--use-system-ca] "$SCRIPT_DIR/index.js" "$@"`.
+  if [[ "$base" == "cursor-agent" ]]; then
+    if [[ "${rest[1]:-}" == "--use-system-ca" ]]; then
+      rest=("${rest[2,-1]}")
+    fi
+    if [[ "${rest[1]:-}" == */index.js ]]; then
+      rest=("${rest[2,-1]}")
+    fi
+  fi
+
+  if [[ "${prog:t}" == *.exe ]] && command -v "$base" >/dev/null 2>&1; then
+    prog="$base"
+  fi
+
+  coding_tool="$base"
+  tokens=("$prog" "${rest[@]}")
+  return 0
+}
+
+pane_pids() {
+  local pane_id="$1" session="${ZELLIJ_SESSION_NAME:-}"
+  [[ -n "$session" ]] || return 0
+  ps eww -ax -o pid=,command= 2>/dev/null \
+    | awk -v pane="$pane_id" -v session="$session" '
+        {
+          line = $0 " "
+          if (index(line, "ZELLIJ_PANE_ID=" pane " ") &&
+              index(line, "ZELLIJ_SESSION_NAME=" session " ")) {
+            print $1
+          }
+        }
+      '
+}
+
+pid_cwd() {
+  local pid="$1"
+  [[ -n "$pid" ]] || return 0
+  lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | head -n 1
+}
+
+source_cwd=""
+for source_pane in "${(@f)candidate_panes}"; do
+  [[ -n "$source_pane" ]] || continue
+  source_id="$({ print -r -- "$source_pane" } | jq -r '.id')"
+  [[ -n "$fallback_focus_id" ]] || fallback_focus_id="$source_id"
+
+  term_cmd="$({ print -r -- "$source_pane" } | jq -r '.terminal_command // empty')"
+  pane_cmd="$({ print -r -- "$source_pane" } | jq -r '.pane_command // empty')"
+  cand_cwd="$({ print -r -- "$source_pane" } | jq -r '.pane_cwd // empty')"
+  matched_pid=""
+
+  if [[ -n "$term_cmd" ]]; then
+    find_tool "${(@Q)${(z)term_cmd}}" || true
+  fi
+  if [[ -z "$coding_tool" && -n "$pane_cmd" ]]; then
+    find_tool "${(@Q)${(z)pane_cmd}}" || true
+  fi
+  if [[ -z "$coding_tool" ]]; then
+    pids=("${(@f)$(pane_pids "$source_id")}")
+    for pid in "${pids[@]}"; do
+      [[ -n "$pid" ]] || continue
+      cmd="$(ps -o command= -p "$pid" 2>/dev/null)" || continue
+      if find_tool "${(@Q)${(z)cmd}}"; then
+        matched_pid="$pid"
+        break
+      fi
+    done
+  fi
+
+  if [[ -n "$coding_tool" ]]; then
+    source_cwd="$cand_cwd"
+    if [[ -z "$source_cwd" ]]; then
+      if [[ -z "$matched_pid" ]]; then
+        pids=("${(@f)$(pane_pids "$source_id")}")
+        matched_pid="${pids[1]:-}"
+      fi
+      source_cwd="$(pid_cwd "$matched_pid")"
+    fi
+    break
+  fi
+done
+
+if [[ -z "$coding_tool" ]]; then
+  exit 1
+fi
+
+if [[ -n "$source_cwd" && -d "$source_cwd" ]]; then
+  cd -- "$source_cwd" || exit 1
+fi
+zellij action stack-panes -- "terminal_${source_id}" "terminal_${self_id}" >/dev/null 2>&1 || true
+zellij action focus-pane-id "$self_id" >/dev/null 2>&1 || true
+exec "${tokens[@]}"

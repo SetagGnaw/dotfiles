@@ -223,6 +223,7 @@ source "$config_dir/genai/agent-browser.zsh"
 source "$config_dir/huggingface.zsh"
 source "$config_dir/genai/litellm.zsh"
 source "$config_dir/genai/ollama.zsh"
+source "$config_dir/genai/aliases.zsh"
 
 # Multiplexer
 source "$config_dir/zellij.zsh"

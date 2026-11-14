@@ -164,7 +164,7 @@ keybinds clear-defaults=true {
         bind "Alt =" { Resize "Increase"; }
         bind "Alt [" { PreviousSwapLayout; }
         bind "Alt ]" { NextSwapLayout; }
-        // Alt+e freed — was Run "gemini" (Gemini CLI removed from this config).
+        // Alt+w repeats the coding tool in the focused pane, stacked under it. Alt+e/q/r are free.
         // Alt+f freed — was ToggleFloatingPanes; removed to stop accidental
         // floating-pane toggles next to the Alt-movement keys. Still available
         // via pane mode (Ctrl+p then w).
@@ -180,19 +180,9 @@ keybinds clear-defaults=true {
         bind "Alt p" { TogglePaneInGroup; }
         bind "Alt Shift p" { ToggleGroupMarking; }
         bind "Ctrl q" { Quit; }
-        bind "Alt q" {
-            Run "claude" {
-                direction "left"
-            }
-        }
-        bind "Alt r" {
-            Run "cursor-agent" {
-                direction "left"
-            }
-        }
         bind "Alt w" {
-            Run "codex" {
-                direction "left"
+            Run "/Users/gateswang/Config/.scripts/zellij-repeat-coding-tool" {
+                direction "down"
             }
         }
     }
