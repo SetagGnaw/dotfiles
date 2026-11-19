@@ -32,6 +32,9 @@ trap 'rm -rf "$layout_dir"' EXIT
 
 {
   echo "layout {"
+  echo '    pane size=1 borderless=true {'
+  echo '        plugin location="tab-bar"'
+  echo "    }"
   echo '    pane split_direction="vertical" {'
   for ((i = 1; i <= claude_count; i++)); do
     echo '        pane command="claude" {'

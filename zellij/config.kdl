@@ -154,11 +154,16 @@ keybinds clear-defaults=true {
     }
     shared_except "locked" {
         // Alt+Left / Alt+Right freed for in-app word movement (e.g. Claude Code).
-        // Pane navigation is unchanged — Alt+h / Alt+l below do the same MoveFocusOrTab.
+        // Pane navigation is unchanged: Alt+h / Alt+l below do the same MoveFocusOrTab.
         // bind "Alt left" { MoveFocusOrTab "left"; }
         bind "Alt down" { MoveFocus "down"; }
         bind "Alt up" { MoveFocus "up"; }
         // bind "Alt right" { MoveFocusOrTab "right"; }
+        // Ctrl+Left / Ctrl+Right select panes (macOS shortcuts for them are off).
+        // Ctrl up/down stay unbound: VS Code sends Option+Up/Down as those same
+        // bytes, so its keybindings.json maps Ctrl+Up/Down to Alt+k / Alt+j.
+        bind "Ctrl left" { MoveFocusOrTab "left"; }
+        bind "Ctrl right" { MoveFocusOrTab "right"; }
         bind "Alt +" { Resize "Increase"; }
         bind "Alt -" { Resize "Decrease"; }
         bind "Alt =" { Resize "Increase"; }
