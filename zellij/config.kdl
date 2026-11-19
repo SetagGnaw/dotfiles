@@ -159,10 +159,11 @@ keybinds clear-defaults=true {
         bind "Alt down" { MoveFocus "down"; }
         bind "Alt up" { MoveFocus "up"; }
         // bind "Alt right" { MoveFocusOrTab "right"; }
-        // Ctrl+Left / Ctrl+Right select panes (macOS shortcuts for them are off).
-        // Ctrl up/down stay unbound: VS Code sends Option+Up/Down as those same
-        // bytes, so its keybindings.json maps Ctrl+Up/Down to Alt+k / Alt+j.
+        // Ctrl+arrows select panes (macOS shortcuts for them are off); left/right
+        // fall through to the adjacent tab at the edge. Alt+h / Alt+l switch tabs.
         bind "Ctrl left" { MoveFocusOrTab "left"; }
+        bind "Ctrl down" { MoveFocusOrTab "down"; }
+        bind "Ctrl up" { MoveFocusOrTab "up"; }
         bind "Ctrl right" { MoveFocusOrTab "right"; }
         bind "Alt +" { Resize "Increase"; }
         bind "Alt -" { Resize "Decrease"; }
@@ -175,11 +176,11 @@ keybinds clear-defaults=true {
         // via pane mode (Ctrl+p then w).
         // bind "Alt f" { ToggleFloatingPanes; }
         bind "Ctrl ;" { SwitchToMode "locked"; }
-        bind "Alt h" { MoveFocusOrTab "left"; }
+        bind "Alt h" { GoToPreviousTab; }
         bind "Alt i" { MoveTab "left"; }
         bind "Alt j" { MoveFocus "down"; }
         bind "Alt k" { MoveFocus "up"; }
-        bind "Alt l" { MoveFocusOrTab "right"; }
+        bind "Alt l" { GoToNextTab; }
         bind "Alt n" { NewPane; }
         bind "Alt o" { MoveTab "right"; }
         bind "Alt p" { TogglePaneInGroup; }

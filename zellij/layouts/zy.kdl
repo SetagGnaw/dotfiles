@@ -1,0 +1,26 @@
+// zy: two tabs, the AI tool and a plain terminal.
+// Launched by .scripts/zy via .scripts/zlaunch. The tool-tab block is
+// repeated N times when a count is given (e.g. `zy 2`).
+layout {
+    default_tab_template {
+        pane size=1 borderless=true {
+            plugin location="tab-bar"
+        }
+        children
+        pane size=1 borderless=true {
+            plugin location="status-bar"
+        }
+    }
+
+    // tool-tab:begin
+    tab name="agy" {
+        pane command="agy" {
+            args "--mode" "auto" "--dangerously-skip-permissions"
+        }
+    }
+    // tool-tab:end
+
+    tab name="terminal" {
+        pane
+    }
+}

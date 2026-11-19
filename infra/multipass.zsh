@@ -3,29 +3,7 @@
 
 _mp_zsh=${(%):-%x}
 
-# Fuzzy pick a VM name from `multipass list`.
-_mp_pick() {
-  local header="${1:-Select VM}"
-  if ! (( $+commands[multipass] )); then
-    echo "multipass is not installed" >&2
-    return 1
-  fi
-  if ! (( $+commands[fzf] )); then
-    echo "fzf is required for interactive selection" >&2
-    return 1
-  fi
-  local output
-  output=$(command multipass list 2>/dev/null)
-  if [[ -z "$output" ]]; then
-    echo "No multipass VMs found or daemon not reachable" >&2
-    return 1
-  fi
-  local line
-  line=$(echo "$output" | fzf --header-lines=1 --reverse --height=40% --border=rounded --prompt="  " --pointer="▶" --header="$header") || return 130
-  local name
-  name=$(echo "$line" | awk '{print $1}')
-  [[ -n "$name" ]] && echo "$name"
-}
+source "${_mp_zsh:A:h}/multipass-helper.zsh"
 
 # List all mp* helper commands with descriptions.
 mphelp() {
@@ -40,8 +18,183 @@ mphelp() {
   ' "$_mp_zsh"
 }
 
-# Run multipass CLI with pass-through arguments.
-mp() { command multipass "$@"; }
+# Interactive VM menu with no args (pick a VM, then an action), else multipass.
+mp() {
+  if (( $# )); then
+    command multipass "$@"
+    return
+  fi
+  _mp_require || return
+  local rows row vm state out key act
+  while true; do
+    rows=$(_mp_vm_rows) || return 1
+    row=$(print -r -- "$rows" | _mp_pick_vm) || return 0
+    vm=${row%%$'\t'*}
+    state=${${row#*$'\t'}%%$'\t'*}
+    case "$vm" in
+      @new) _mp_launch; continue ;;
+      @purge) _mp_do purge; continue ;;
+    esac
+    out=$(_mp_pick_action "$vm" "$state") || continue
+    key=${out%%$'\n'*}
+    act=${${out#*$'\n'}%%$'\t'*}
+    if [[ "$key" == ctrl-e ]]; then
+      print -z -- "$(_mp_cmd "$act" "$vm")"
+      return
+    fi
+    _mp_do "$act" "$vm"
+    (( ${_mp_exits[(Ie)$act]} )) && return
+  done
+}
+
+# What each menu action does, shown beside it in the action list.
+typeset -gA _mp_desc=(
+  shell   "open an interactive shell"
+  exec    "run one command"
+  push    "copy a host file or dir into the VM"
+  pull    "copy a file or dir out of the VM"
+  mount   "mount a host dir into the VM"
+  umount  "remove a mount"
+  ip      "show IPs, copy the first one"
+  start   "boot or resume the VM"
+  stop    "shut the VM down"
+  restart "reboot the VM"
+  suspend "pause the VM, keeping its memory"
+  delete  "delete (recoverable until purged)"
+  destroy "delete and purge (permanent)"
+  recover "undo a delete"
+  purge   "purge every deleted VM (permanent)"
+)
+
+# Actions that end the menu; the rest change state and return to the VM list.
+typeset -ga _mp_exits=(shell exec push pull ip)
+
+# Step 1: pick a VM (or a menu entry) from rows on stdin.
+_mp_pick_vm() {
+  local self=${(q)_mp_helper}
+  _mp_fzf \
+    --with-nth=3 \
+    --prompt="vm> " \
+    --header="Enter: actions   Ctrl-R: refresh   Esc: quit" \
+    --preview="source $self; _mp_preview {1}" \
+    --preview-window=right:50%:wrap \
+    --bind="ctrl-r:reload(source $self; _mp_vm_rows)"
+}
+
+# Actions that make sense for a VM in a given state, one row each.
+_mp_actions() {
+  local vm="$1" state="$2" k
+  local -a keys
+  case "$state" in
+    Running)
+      keys=(shell exec push pull mount umount ip
+        stop restart suspend delete destroy) ;;
+    Stopped) keys=(start shell delete destroy) ;;
+    Suspended) keys=(start shell stop delete destroy) ;;
+    Deleted) keys=(recover purge) ;;
+    *) keys=(start stop restart shell delete) ;;
+  esac
+  [[ -n "$(_mp_mounts "$vm")" ]] || keys=(${keys:#umount})
+  for k in $keys; do
+    printf '%s\t%-8s %-36s \e[2m%s\e[0m\n' \
+      "$k" "$k" "$_mp_desc[$k]" "$(_mp_cmd "$k" "$vm")"
+  done
+}
+
+# Step 2: pick an action for one VM. Prints the pressed key, then the row.
+_mp_pick_action() {
+  _mp_actions "$1" "$2" | _mp_fzf \
+    --with-nth=2 \
+    --prompt="$1 ($2)> " \
+    --header="Enter: run   Ctrl-E: put command on prompt   Esc: back" \
+    --expect=ctrl-e
+}
+
+# The multipass command behind an action, for display and Ctrl-E.
+_mp_cmd() {
+  local vm="$2" dir="${PWD:t}"
+  case "$1" in
+    exec) print -r -- "multipass exec $vm -- " ;;
+    push) print -r -- "multipass transfer -r -p <path> $vm:/home/ubuntu/" ;;
+    pull) print -r -- "multipass transfer -r -p $vm:<path> ." ;;
+    mount)
+      print -r -- \
+        "multipass mount ${(q-)PWD} $vm:/home/ubuntu/${(q-)dir}" ;;
+    umount) print -r -- "multipass umount $vm:<path>" ;;
+    ip) print -r -- "multipass info $vm | grep -A1 IPv4" ;;
+    destroy) print -r -- "multipass delete --purge $vm" ;;
+    purge) print -r -- "multipass purge" ;;
+    *) print -r -- "multipass $1 $vm" ;;
+  esac
+}
+
+# Step 3: run an action, asking for any values it needs.
+_mp_do() {
+  local act="$1" vm="$2" a b
+  case "$act" in
+    shell|start|stop|restart|suspend|recover)
+      _mp_run multipass "$act" "$vm" ;;
+    delete)
+      _mp_confirm "Delete $vm? (recover undoes it until a purge)" &&
+        _mp_run multipass delete "$vm" ;;
+    destroy)
+      _mp_confirm "Permanently delete $vm?" &&
+        _mp_run multipass delete --purge "$vm" ;;
+    purge)
+      _mp_confirm "Permanently remove every deleted VM?" &&
+        _mp_run multipass purge ;;
+    exec)
+      _mp_ask a "Command to run in $vm" || return
+      [[ -n "$a" ]] && _mp_run multipass exec "$vm" -- bash -lc "$a" ;;
+    push)
+      _mp_ask a "Host path" "$PWD/" || return
+      _mp_ask b "Copy to (in $vm)" "/home/ubuntu/" || return
+      _mp_run multipass transfer -r -p "${a/#\~/$HOME}" "$vm:$b" ;;
+    pull)
+      _mp_ask a "Path in $vm" "/home/ubuntu/" || return
+      _mp_ask b "Save to (host)" "$PWD/" || return
+      _mp_run multipass transfer -r -p "$vm:$a" "${b/#\~/$HOME}" ;;
+    mount)
+      _mp_ask a "Host dir" "$PWD" || return
+      a=${${a/#\~/$HOME}%/}
+      _mp_ask b "Mount at (in $vm)" "/home/ubuntu/${a:t}" || return
+      _mp_run multipass mount "$a" "$vm:$b" ;;
+    umount)
+      a=$(_mp_mounts "$vm" | _mp_fzf --select-1 --with-nth=1,2 \
+        --prompt="unmount> " --header="Esc: back") || return
+      _mp_run multipass umount "$vm:${a%%$'\t'*}" ;;
+    ip)
+      a=$(command multipass info "$vm" --format json |
+        command jq -r --arg vm "$vm" '.info[$vm].ipv4[]')
+      print -r -- "$a"
+      print -rn -- "${a%%$'\n'*}" | pbcopy &&
+        print -P "%F{8}copied ${a%%$'\n'*}%f" ;;
+  esac
+}
+
+# Launch flow: pick an image, then fill in pre-filled name and sizes.
+_mp_launch() {
+  local image name cpus=2 mem=2G disk=20G init
+  image=$(command multipass find --format json | command jq -r '
+      .images | to_entries
+      | sort_by([.value.os != "Ubuntu",
+          (.value.release | test("LTS") | not),
+          -((.key | tonumber?) // 0)])[]
+      | [.key, (.key + "  "), "\(.value.os) \(.value.release)  ",
+          (.value.aliases | join(", "))] | @tsv' |
+    _mp_fzf --with-nth=2.. --prompt="image> " \
+      --header="Pick an image   Esc: back") || return
+  image=${image%%$'\t'*}
+  _mp_ask name "Name (empty = random)" || return
+  _mp_ask cpus "CPUs" "$cpus" || return
+  _mp_ask mem "Memory" "$mem" || return
+  _mp_ask disk "Disk" "$disk" || return
+  _mp_ask init "cloud-init file (optional)" || return
+  local -a cmd=(multipass launch "$image" -c "$cpus" -m "$mem" -d "$disk")
+  [[ -n "$name" ]] && cmd+=(-n "$name")
+  [[ -n "$init" ]] && cmd+=(--cloud-init "${init/#\~/$HOME}")
+  _mp_run "${cmd[@]}"
+}
 
 # List all instances and their current status.
 mpl() { command multipass list "$@"; }

@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Start a new zellij session from a layout in zellij/layouts.
+# Usage: zlaunch <layout-name> [count] [zellij args...]
+# The layout's `// tool-tab:begin` .. `// tool-tab:end` block is repeated
+# `count` times (default 1), giving one tab per tool instance.
+set -euo pipefail
+
+name="${1:?usage: zlaunch <layout-name> [count] [zellij args...]}"
+shift
+
+if command -v zellij >/dev/null 2>&1; then
+  zellij_bin="$(command -v zellij)"
+elif [[ -x /opt/homebrew/opt/zellij/bin/zellij ]]; then
+  zellij_bin="/opt/homebrew/opt/zellij/bin/zellij"
+else
+  echo "$name: zellij not found on PATH" >&2
+  exit 127
+fi
+
+layout_src="${BASH_SOURCE[0]%/*}/../zellij/layouts/$name.kdl"
+if [[ ! -f $layout_src ]]; then
+  echo "$name: layout not found: $layout_src" >&2
+  exit 1
+fi
+
+export SHELL_SESSIONS_DISABLE=1
+unset ZELLIJ ZELLIJ_PANE_ID ZELLIJ_SESSION_NAME
+
+count=1
+if [[ $# -gt 0 && $1 =~ ^[0-9]+$ ]]; then
+  count=$((10#$1))
+  shift
+fi
+
+if (( count < 1 )); then
+  echo "$name: count must be at least 1" >&2
+  exit 2
+fi
+
+layout_file="$layout_src"
+if (( count > 1 )); then
+  tmp_root="${TMPDIR:-/tmp}"
+  layout_dir="$(mktemp -d "${tmp_root%/}/$name-layout.XXXXXX")"
+  trap 'rm -rf "$layout_dir"' EXIT
+  layout_file="$layout_dir/layout.kdl"
+  awk -v n="$count" '
+    /tool-tab:begin/ { inblk = 1; blk = ""; next }
+    /tool-tab:end/   { inblk = 0; for (i = 0; i < n; i++) printf "%s", blk; next }
+    inblk            { blk = blk $0 "\n"; next }
+                     { print }
+  ' "$layout_src" > "$layout_file"
+fi
+
+"$zellij_bin" --new-session-with-layout "$layout_file" "$@"

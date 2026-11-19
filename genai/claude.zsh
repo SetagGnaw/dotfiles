@@ -78,7 +78,7 @@ cdel() {
 
 
 # Start claude in a zellij session rooted in the Config repo (~/Config),
-# leaving $PWD unchanged. Args are forwarded to zc (e.g. `ccfg 2` for 2 panes).
+# leaving $PWD unchanged. Args are forwarded to zc (e.g. `ccfg 2` for 2 tool tabs).
 ccfg() { (cd "$HOME/Config" && zc "$@"); }
 # Same as ccfg but without zellij: run claude directly in ~/Config.
 ccfgp() { (cd "$HOME/Config" && claude "$@"); }

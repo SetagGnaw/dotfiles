@@ -22,7 +22,7 @@ cxconfig() {
 }
 
 # Start codex in a zellij session rooted in the Config repo (~/Config),
-# leaving $PWD unchanged. Args are forwarded to zo (e.g. `cxconf 2` for 2 panes).
+# leaving $PWD unchanged. Args are forwarded to zo (e.g. `cxconf 2` for 2 tool tabs).
 cxconf() { (cd "$HOME/Config" && zo "$@"); }
 # Same as cxconf but without zellij: run codex directly in ~/Config.
 cxconfp() { (cd "$HOME/Config" && codex "$@"); }

@@ -8,13 +8,13 @@ This repository manages local shell, editor, and Zellij configuration.
 - Core shell snippets sit at the repo root: `navigation.zsh`, `shortcuts.zsh`, `config.zsh`, `history.zsh`, `completion.zsh`, `chrome.zsh`, `git.zsh`, `github.zsh`, `transfer.zsh`, `build-tools.zsh`, `huggingface.zsh`, `zellij.zsh`.
 - `history.zsh` owns everything history-related: HISTFILE/sizes/options, the hooks that persist only commands that ran and exited 0 (`zshaddhistory` + `preexec` + `precmd`, `print -Sr` then `fc -AI`), the `history-list-*` / `history-prune-*` helpers, and the `^R`/`^S` fallback search keys. It must be sourced before `completion.zsh`, whose `fzf --zsh` rebinds `^R`; never add an explicit `fc -R "$HISTFILE"` (interactive zsh reads it itself after the rc files, so that double-loads history).
 - `genai/` groups AI CLI helpers and local model servers, one file per tool: `codex.zsh`, `cursor.zsh`, `claude.zsh`, `skills.zsh` (Claude Code skill management), `agent-browser.zsh`, `litellm.zsh`, `ollama.zsh`, and `aliases.zsh` (`aih` lists / `aip` picks a tool, then fuzzy-picks one of its helpers, for the AI coding CLIs: claude, codex, cursor, agy).
-- `infra/` groups infrastructure tooling (`docker.zsh`, `multipass.zsh`, `packer.zsh`, `prom.zsh`, `terraform.zsh`).
+- `infra/` groups infrastructure tooling (`docker.zsh`, `multipass.zsh`, `packer.zsh`, `prom.zsh`, `terraform.zsh`). `multipass.zsh` sources its own `multipass-helper.zsh` (not listed in `.zshrc`); bare `mp` opens an fzf menu (pick a VM, then an action), and `mp <args>` passes through to `multipass`.
 - `cloud/` groups cloud SDKs (`aws.zsh`, `gcp.zsh`, `oci.zsh`).
 - `languages/` groups language toolchains (`python.zsh`, `java.zsh`, `javascript.zsh`).
 - `kube/` groups Kubernetes helpers. `common.zsh` defines `_kf_*` fzf helpers and must be sourced before `fuzzy.zsh` / `neat.zsh` / `argocd.zsh`; the order is enforced by `.zshrc`. `argocd.zsh` provides the `af*` fuzzy ArgoCD helpers and reuses `_kf_fzf` / `_kf_confirm` / `_kf_save`.
 - `system/` groups maintenance tools (`free-disk.zsh`, `free-resources.zsh`, `automation.zsh`).
 - `.scripts/` holds standalone executables (`zc`, `zo`, ...) invoked by absolute path from `zellij.zsh`, plus `ai-cli-update`, run daily by launchd (`com.gateswang.ai-cli-update`, helpers in `system/automation.zsh`).
-- `zellij/` contains `config.kdl` and reusable layouts.
+- `zellij/` contains `config.kdl` and `layouts/*.kdl`. `zc` / `zo` / `zy` (in `.scripts/`) are thin wrappers over `.scripts/zlaunch`, which starts `layouts/<name>.kdl` (two tabs: the AI tool, then a plain terminal) and repeats its `tool-tab:begin/end` block for an optional count argument.
 - `path.txt`, `fpath.txt`, and `docs/` document installed shell/editor dependencies.
 
 There is no application source tree or test suite in this repo.
