@@ -15,6 +15,7 @@ This repository manages local shell, editor, and Zellij configuration.
 - `system/` groups maintenance tools (`free-disk.zsh`, `free-resources.zsh`, `automation.zsh`).
 - `.scripts/` holds standalone executables (`zc`, `zo`, ...) invoked by absolute path from `zellij.zsh`, plus `ai-cli-update`, run daily by launchd (`com.gateswang.ai-cli-update`, helpers in `system/automation.zsh`).
 - `zellij/` contains `config.kdl` and `layouts/*.kdl`. `zc` / `zo` / `zy` (in `.scripts/`) are thin wrappers over `.scripts/zlaunch`, which starts `layouts/<name>.kdl` (two tabs: the AI tool, then a plain terminal) and repeats its `tool-tab:begin/end` block for an optional count argument.
+- `vscode/` holds global VS Code user configuration (`settings.json`, `keybindings.json`, `mcp.json`, `chatLanguageModels.json`, `snippets/`), symlinked from `~/Library/Application Support/Code/User/`.
 - `path.txt`, `fpath.txt`, and `docs/` document installed shell/editor dependencies.
 
 There is no application source tree or test suite in this repo.

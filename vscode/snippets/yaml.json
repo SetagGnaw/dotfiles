@@ -1,0 +1,298 @@
+{
+  "K8s Deployment": {
+    "prefix": "k-deploy",
+    "body": [
+      "apiVersion: apps/v1",
+      "kind: Deployment",
+      "metadata:",
+      "  name: ${1:name}",
+      "  namespace: ${2:default}",
+      "  labels:",
+      "    app: ${1:name}",
+      "spec:",
+      "  replicas: ${3:1}",
+      "  selector:",
+      "    matchLabels:",
+      "      app: ${1:name}",
+      "  template:",
+      "    metadata:",
+      "      labels:",
+      "        app: ${1:name}",
+      "    spec:",
+      "      containers:",
+      "      - name: ${1:name}",
+      "        image: ${4:nginx:1.25}",
+      "        ports:",
+      "        - containerPort: ${5:80}",
+      "        resources:",
+      "          requests:",
+      "            memory: ${6:64Mi}",
+      "            cpu: ${7:100m}",
+      "          limits:",
+      "            memory: ${8:128Mi}",
+      "            cpu: ${9:500m}"
+    ],
+    "description": "Kubernetes Deployment"
+  },
+
+  "K8s Service ClusterIP": {
+    "prefix": "k-svc",
+    "body": [
+      "apiVersion: v1",
+      "kind: Service",
+      "metadata:",
+      "  name: ${1:name}-svc",
+      "  namespace: ${2:default}",
+      "spec:",
+      "  selector:",
+      "    app: ${1:name}",
+      "  ports:",
+      "  - port: ${3:80}",
+      "    targetPort: ${4:80}",
+      "  type: ClusterIP"
+    ],
+    "description": "Kubernetes ClusterIP Service"
+  },
+
+  "K8s NetworkPolicy Deny All": {
+    "prefix": "k-netpol-deny",
+    "body": [
+      "apiVersion: networking.k8s.io/v1",
+      "kind: NetworkPolicy",
+      "metadata:",
+      "  name: deny-all",
+      "  namespace: ${1:default}",
+      "spec:",
+      "  podSelector: {}",
+      "  policyTypes:",
+      "  - Ingress",
+      "  - Egress"
+    ],
+    "description": "NetworkPolicy: deny all ingress and egress"
+  },
+
+  "K8s NetworkPolicy Allow Ingress": {
+    "prefix": "k-netpol-allow",
+    "body": [
+      "apiVersion: networking.k8s.io/v1",
+      "kind: NetworkPolicy",
+      "metadata:",
+      "  name: ${1:allow-ingress}",
+      "  namespace: ${2:default}",
+      "spec:",
+      "  podSelector:",
+      "    matchLabels:",
+      "      app: ${3:target-app}",
+      "  policyTypes:",
+      "  - Ingress",
+      "  ingress:",
+      "  - from:",
+      "    - podSelector:",
+      "        matchLabels:",
+      "          app: ${4:source-app}",
+      "    ports:",
+      "    - protocol: TCP",
+      "      port: ${5:80}"
+    ],
+    "description": "NetworkPolicy: allow ingress from specific pods"
+  },
+
+  "K8s NetworkPolicy Allow Namespace": {
+    "prefix": "k-netpol-ns",
+    "body": [
+      "apiVersion: networking.k8s.io/v1",
+      "kind: NetworkPolicy",
+      "metadata:",
+      "  name: ${1:allow-from-namespace}",
+      "  namespace: ${2:default}",
+      "spec:",
+      "  podSelector: {}",
+      "  policyTypes:",
+      "  - Ingress",
+      "  ingress:",
+      "  - from:",
+      "    - namespaceSelector:",
+      "        matchLabels:",
+      "          kubernetes.io/metadata.name: ${3:source-namespace}"
+    ],
+    "description": "NetworkPolicy: allow ingress from a specific namespace"
+  },
+
+  "K8s NetworkPolicy Allow DNS Egress": {
+    "prefix": "k-netpol-dns",
+    "body": [
+      "apiVersion: networking.k8s.io/v1",
+      "kind: NetworkPolicy",
+      "metadata:",
+      "  name: allow-dns",
+      "  namespace: ${1:default}",
+      "spec:",
+      "  podSelector: {}",
+      "  policyTypes:",
+      "  - Egress",
+      "  egress:",
+      "  - to:",
+      "    - namespaceSelector:",
+      "        matchLabels:",
+      "          kubernetes.io/metadata.name: kube-system",
+      "      podSelector:",
+      "        matchLabels:",
+      "          k8s-app: kube-dns",
+      "    ports:",
+      "    - protocol: UDP",
+      "      port: 53",
+      "    - protocol: TCP",
+      "      port: 53"
+    ],
+    "description": "NetworkPolicy: allow egress to kube-dns"
+  },
+
+  "K8s Ingress": {
+    "prefix": "k-ingress",
+    "body": [
+      "apiVersion: networking.k8s.io/v1",
+      "kind: Ingress",
+      "metadata:",
+      "  name: ${1:name}-ingress",
+      "  namespace: ${2:default}",
+      "  annotations:",
+      "    nginx.ingress.kubernetes.io/rewrite-target: /",
+      "spec:",
+      "  ingressClassName: nginx",
+      "  rules:",
+      "  - host: ${3:app.local}",
+      "    http:",
+      "      paths:",
+      "      - path: /",
+      "        pathType: Prefix",
+      "        backend:",
+      "          service:",
+      "            name: ${4:name-svc}",
+      "            port:",
+      "              number: ${5:80}"
+    ],
+    "description": "Kubernetes Ingress"
+  },
+
+  "K8s Pod": {
+    "prefix": "k-pod",
+    "body": [
+      "apiVersion: v1",
+      "kind: Pod",
+      "metadata:",
+      "  name: ${1:name}",
+      "  namespace: ${2:default}",
+      "  labels:",
+      "    app: ${1:name}",
+      "spec:",
+      "  containers:",
+      "  - name: ${1:name}",
+      "    image: ${3:nginx:1.25}",
+      "    ports:",
+      "    - containerPort: ${4:80}",
+      "    resources:",
+      "      limits:",
+      "        memory: ${5:128Mi}",
+      "        cpu: ${6:500m}"
+    ],
+    "description": "Kubernetes Pod"
+  },
+
+  "K8s ConfigMap": {
+    "prefix": "k-cm",
+    "body": [
+      "apiVersion: v1",
+      "kind: ConfigMap",
+      "metadata:",
+      "  name: ${1:name}-config",
+      "  namespace: ${2:default}",
+      "data:",
+      "  ${3:key}: ${4:value}"
+    ],
+    "description": "Kubernetes ConfigMap"
+  },
+
+  "K8s Secret": {
+    "prefix": "k-secret",
+    "body": [
+      "apiVersion: v1",
+      "kind: Secret",
+      "metadata:",
+      "  name: ${1:name}-secret",
+      "  namespace: ${2:default}",
+      "type: Opaque",
+      "stringData:",
+      "  ${3:key}: ${4:value}"
+    ],
+    "description": "Kubernetes Secret (stringData, no base64 needed)"
+  },
+
+  "K8s Namespace": {
+    "prefix": "k-ns",
+    "body": [
+      "apiVersion: v1",
+      "kind: Namespace",
+      "metadata:",
+      "  name: ${1:name}",
+      "  labels:",
+      "    kubernetes.io/metadata.name: ${1:name}"
+    ],
+    "description": "Kubernetes Namespace"
+  },
+
+  "K8s RBAC Role": {
+    "prefix": "k-role",
+    "body": [
+      "apiVersion: rbac.authorization.k8s.io/v1",
+      "kind: Role",
+      "metadata:",
+      "  name: ${1:role-name}",
+      "  namespace: ${2:default}",
+      "rules:",
+      "- apiGroups: [\"${3:}\"]",
+      "  resources: [\"${4:pods}\"]",
+      "  verbs: [\"${5:get}\", \"${6:list}\"]"
+    ],
+    "description": "Kubernetes Role"
+  },
+
+  "K8s RBAC RoleBinding": {
+    "prefix": "k-rb",
+    "body": [
+      "apiVersion: rbac.authorization.k8s.io/v1",
+      "kind: RoleBinding",
+      "metadata:",
+      "  name: ${1:rolebinding-name}",
+      "  namespace: ${2:default}",
+      "subjects:",
+      "- kind: ServiceAccount",
+      "  name: ${3:sa-name}",
+      "  namespace: ${2:default}",
+      "roleRef:",
+      "  kind: Role",
+      "  name: ${4:role-name}",
+      "  apiGroup: rbac.authorization.k8s.io"
+    ],
+    "description": "Kubernetes RoleBinding"
+  },
+
+  "K8s ServiceAccount": {
+    "prefix": "k-sa",
+    "body": [
+      "apiVersion: v1",
+      "kind: ServiceAccount",
+      "metadata:",
+      "  name: ${1:sa-name}",
+      "  namespace: ${2:default}"
+    ],
+    "description": "Kubernetes ServiceAccount"
+  },
+
+  "K8s YAML document separator": {
+    "prefix": "k---",
+    "body": [
+      "---"
+    ],
+    "description": "YAML document separator for multiple K8s resources in one file"
+  }
+}
