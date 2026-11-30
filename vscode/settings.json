@@ -69,6 +69,7 @@
   "editor.tabSize": 2,
   "editor.unicodeHighlight.ambiguousCharacters": false,
   "editor.unicodeHighlight.invisibleCharacters": false,
+  "editor.wordWrap": "on",
   "explorer.confirmDelete": false,
   "explorer.confirmDragAndDrop": false,
   "explorer.excludeGitIgnore": false,
@@ -76,13 +77,12 @@
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.expand": false,
   "explorer.fileNesting.patterns": {
-    // "*.crt": "${capture}.key",
-    "*.py": "${capture}_helper.py",
-    // "*commands.sh": "${capture}*.sh",
-    // "AGENTS.md": "CLAUDE.md, GEMINI.md, .cursorrules, .clinerules, .windsurfrules",
-    // "main.yml": "${capture}*.yml",
-    // "request*.json": "response${capture}.json",
-    // "pyproject.toml": "poetry.lock"
+    "*": "${basename}_*, ${basename}-*, ${basename}.${extname}.*",
+    "*.py": "${capture}.*",
+    "*.ts": "${capture}.js, ${capture}.d.ts, ${capture}.js.map",
+    "*.js": "${capture}.js.map, ${capture}.min.js",
+    "*.sh": "${capture}.bash, ${capture}.zsh",
+    "*.tfstate": "${capture}.tfstate.*, ${capture}.tfvars*"
   },
   "explorer.sortOrder": "type",
   "extensions.ignoreRecommendations": true,
