@@ -15,6 +15,53 @@ alias -g G="| grep"
 alias cl="clear"
 alias rmf="rm -rf"
 
+# Load a lab's own aliases, using an explicit path or the nearest ancestor lab.
+unalias activate 2>/dev/null || true
+function activate() {
+  local activate_dir activate_script
+  if (( $# > 1 )); then
+    print -u2 -- 'Usage: activate [absolute-lab-directory-or-activation-script]'
+    return 2
+  fi
+
+  if (( $# == 1 )); then
+    if [[ -f "$1" ]]; then
+      activate_script="${1:A}"
+    elif [[ -f "$1/activate.sh" ]]; then
+      activate_script="${1:A}/activate.sh"
+    elif [[ -f "$1/lab/activate.sh" ]]; then
+      activate_script="${1:A}/lab/activate.sh"
+    else
+      print -u2 -- "No lab activation script found at: $1"
+      return 1
+    fi
+  else
+    activate_dir="$PWD"
+    while true; do
+      if [[ "${activate_dir:t}" == lab && -f "$activate_dir/activate.sh" ]]; then
+        activate_script="$activate_dir/activate.sh"
+        break
+      elif [[ -f "$activate_dir/lab/activate.sh" ]]; then
+        activate_script="$activate_dir/lab/activate.sh"
+        break
+      fi
+      [[ "$activate_dir" == / ]] && break
+      activate_dir="${activate_dir:h}"
+    done
+    if [[ -z "$activate_script" ]]; then
+      print -u2 -- 'No lab/activate.sh found above this directory. Use activate /absolute/path/to/lab.'
+      return 1
+    fi
+  fi
+
+  source "$activate_script" || return $?
+  activate_dir="${activate_script:h}"
+  if [[ "${activate_dir:t}" == lab ]]; then
+    activate_dir="${activate_dir:h}"
+  fi
+  print -r -- "Activated lab: ${activate_dir:t} ($activate_dir)"
+}
+
 # Print each PATH entry on its own line
 function ppath(){
   echo $PATH | tr ':' "\n"

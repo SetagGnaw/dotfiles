@@ -82,6 +82,8 @@ _mp_pick_vm() {
 }
 
 # Actions that make sense for a VM in a given state, one row each.
+# Never calls `multipass info` (0.2s to 5s+), so the list appears at once;
+# umount checks for mounts only when picked.
 _mp_actions() {
   local vm="$1" state="$2" k
   local -a keys
@@ -94,7 +96,6 @@ _mp_actions() {
     Deleted) keys=(recover purge) ;;
     *) keys=(start stop restart shell delete) ;;
   esac
-  [[ -n "$(_mp_mounts "$vm")" ]] || keys=(${keys:#umount})
   for k in $keys; do
     printf '%s\t%-8s %-36s \e[2m%s\e[0m\n' \
       "$k" "$k" "$_mp_desc[$k]" "$(_mp_cmd "$k" "$vm")"
@@ -160,7 +161,12 @@ _mp_do() {
       _mp_ask b "Mount at (in $vm)" "/home/ubuntu/${a:t}" || return
       _mp_run multipass mount "$a" "$vm:$b" ;;
     umount)
-      a=$(_mp_mounts "$vm" | _mp_fzf --select-1 --with-nth=1,2 \
+      a=$(_mp_mounts "$vm")
+      if [[ -z "$a" ]]; then
+        print -P "%F{8}$vm has no mounts%f"
+        return
+      fi
+      a=$(print -r -- "$a" | _mp_fzf --select-1 --with-nth=1,2 \
         --prompt="unmount> " --header="Esc: back") || return
       _mp_run multipass umount "$vm:${a%%$'\t'*}" ;;
     ip)

@@ -212,6 +212,7 @@ fi
 if [[ -n "$source_cwd" && -d "$source_cwd" ]]; then
   cd -- "$source_cwd" || exit 1
 fi
+zellij action rename-pane --pane-id "terminal_${self_id}" "$coding_tool" >/dev/null 2>&1 || true
 zellij action stack-panes -- "terminal_${source_id}" "terminal_${self_id}" >/dev/null 2>&1 || true
 zellij action focus-pane-id "$self_id" >/dev/null 2>&1 || true
 exec "${tokens[@]}"

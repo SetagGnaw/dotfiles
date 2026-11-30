@@ -128,6 +128,12 @@ fi
 
 source $ZSH/oh-my-zsh.sh
 
+# Register eksctl's Homebrew-provided completion.
+if (( $+commands[eksctl] )); then
+  autoload -Uz _eksctl
+  compdef _eksctl eksctl
+fi
+
 # User configuration
 
 # export MANPATH="/usr/local/man:$MANPATH"
