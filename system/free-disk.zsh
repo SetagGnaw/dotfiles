@@ -1,4 +1,6 @@
 function freedisk() {
+  _help "$1" \
+    'usage: freedisk' 'Clear package, build, and Docker caches to free disk space.' && return
   local header=$(df -h / | head -1)
   local before=$(df -h / | tail -1)
 
@@ -115,6 +117,8 @@ function freedisk() {
 #   min_size: e.g. 500M, 1G (default: 500M)
 #   search_dir: directory to search (default: ~)
 function largefiles() {
+  _help "$1" \
+    'usage: largefiles [min_size=500M] [search_dir=~]' 'Fuzzy-pick large files to delete.' && return
   local min_size="${1:-500M}"
   local search_dir="${2:-$HOME}"
   echo "Searching for files >= $min_size in $search_dir ..."
@@ -164,6 +168,8 @@ function largefiles() {
 
 # Usage: unused [days] — default 90 days
 function unused(){
+  _help "$1" \
+    'usage: unused [days=90]' 'Fuzzy-pick long-unused binaries in /usr/local/bin to remove.' && return
   local days="${1:-90}"
   local selected=$(find /usr/local/bin -type f -atime +${days} 2>/dev/null \
     | while read f; do
@@ -209,6 +215,8 @@ function unused(){
 # Daemon auto-restarts and slowly rebuilds — to suppress regrowth, exclude
 # Photos in System Settings → Spotlight / Siri & Spotlight privacy.
 function killmediacache() {
+  _help "$1" \
+    'usage: killmediacache' 'Delete the mediaanalysisd Neural Engine cache.' && return
   local cache=~/Library/Containers/com.apple.mediaanalysisd/Data/Library/Caches/com.apple.mediaanalysisd/com.apple.e5rt.e5bundlecache
   local before=$(du -sh "$cache" 2>/dev/null | awk '{print $1}')
   echo "ANE cache before: ${before:-not present}"
@@ -221,6 +229,8 @@ function killmediacache() {
 
 
 function brewunused(){
+  _help "$1" \
+    'usage: brewunused' 'Fuzzy-pick brew leaves to uninstall, oldest access first.' && return
   echo "Scanning brew leaves by last access time..."
 
   local entries=()

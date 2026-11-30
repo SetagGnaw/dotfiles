@@ -7,6 +7,12 @@
 # active conversation.
 set -euo pipefail
 
+if [[ ${1:-} == -h || ${1:-} == --help ]]; then
+  echo 'usage: claude-edit-last-output'
+  echo 'Open the latest Claude Code response in $EDITOR.'
+  exit 0
+fi
+
 projects="$HOME/.claude/projects"
 
 # Newest *.jsonl (by mtime) under a directory, at most <depth> levels down.

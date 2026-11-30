@@ -9,6 +9,8 @@ SK_SOURCES=(
 #   sk                -> fzf-pick a source (or type a custom one), then install
 #   sk <owner/repo>   -> install from that source directly
 sk() {
+  _help "$1" \
+    'usage: sk [owner/repo]' 'Install skills; fuzzy-picks a source when no arg is given.' && return
   local source
   if (( $# > 0 )); then
     source="$*"
@@ -34,4 +36,8 @@ skl() { npx skills@latest list "$@"; }
 skf() { npx skills@latest find "$@"; }
 
 # List available skills in a source repo without installing (default: mattpocock/skills).
-skls() { npx skills@latest add "${1:-mattpocock/skills}" -l; }
+skls() {
+  _help "$1" \
+    'usage: skls [owner/repo]' 'List a source'\''s skills without installing.' && return
+  npx skills@latest add "${1:-mattpocock/skills}" -l
+}

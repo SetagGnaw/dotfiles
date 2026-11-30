@@ -13,11 +13,14 @@ _find_upward() {
 }
 
 function mkcd (){
+	_help "$1" 'usage: mkcd <dir>' 'Create a directory and cd into it.' && return
 	mkdir $1
 	cd $1
 }
 
 function mkcd.. (){
+	_help "$1" \
+		'usage: mkcd.. <dir>' 'Create a sibling directory and cd into it.' && return
 	mkdir ../$1
 	cd ../$1
 }
@@ -68,7 +71,7 @@ _qcd_help(){
 
 # quick cd
 function qcd(){
-	if [[ -z $1 || $1 == help ]]; then
+	if [[ -z $1 || $1 == (help|-h|--help) ]]; then
 		_qcd_help
 		return 0
 	fi
@@ -85,7 +88,7 @@ function qcd(){
 
 # quick cd + open in a new VS Code window
 function qcdc(){
-	if [[ -z $1 || $1 == help ]]; then
+	if [[ -z $1 || $1 == (help|-h|--help) ]]; then
 		_qcd_help
 		return 0
 	fi

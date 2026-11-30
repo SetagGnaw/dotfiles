@@ -46,6 +46,8 @@ function ghauth(){
 }
 
 function ghdelete(){
+  _help "$1" \
+    'usage: ghdelete' 'Pick GitHub repos by number and delete them (asks to confirm).' && return
   gh auth refresh -h github.com -s delete_repo
   local repos=($(gh repo list --limit 100 --json nameWithOwner -q '.[].nameWithOwner'))
   if [[ ${#repos[@]} -eq 0 ]]; then

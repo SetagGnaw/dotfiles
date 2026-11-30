@@ -150,6 +150,8 @@ __history_entry_is_valid() {
 }
 
 history-list-invalid() {
+  _help "$1" \
+    'usage: history-list-invalid [history_file]' 'List history entries whose command no longer resolves.' && return
   emulate -L zsh
 
   local histfile=${1:-${HISTFILE:-$HOME/.zhistory}}
@@ -197,6 +199,8 @@ history-list-invalid() {
 }
 
 history-prune-invalid() {
+  _help "$1" \
+    'usage: history-prune-invalid [history_file]' 'Remove invalid history entries (keeps a backup).' && return
   emulate -L zsh
 
   local histfile=${1:-${HISTFILE:-$HOME/.zhistory}}
@@ -262,6 +266,8 @@ history-prune-invalid() {
 }
 
 history-list-match() {
+  _help "$1" \
+    'usage: history-list-match <substring> [history_file]' 'List history entries containing a substring.' && return
   emulate -L zsh
 
   local needle=$1
@@ -308,6 +314,8 @@ history-list-match() {
 }
 
 history-prune-match() {
+  _help "$1" \
+    'usage: history-prune-match <substring> [history_file]' 'Remove history entries containing a substring (keeps a backup).' && return
   emulate -L zsh
 
   local needle=$1

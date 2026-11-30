@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ ${1:-} == -h || ${1:-} == --help ]]; then
+  echo "usage: zag [count] [zellij-args...]"
+  echo "Start zellij with claude agent views for this directory, plus a terminal."
+  echo "count: number of agent panes (default 1)."
+  exit 0
+fi
+
 if command -v zellij >/dev/null 2>&1; then
   zellij_bin="$(command -v zellij)"
 elif [[ -x /opt/homebrew/opt/zellij/bin/zellij ]]; then

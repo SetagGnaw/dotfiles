@@ -46,6 +46,7 @@ olserve() { ollama serve "$@"; }
 
 # Start the server in the background, logging to /tmp/ollama.log.
 olstart() {
+  _help "$1" 'usage: olstart' 'Start ollama serve in the background.' && return
   if curl -fsS -m 1 http://localhost:11434/api/tags >/dev/null 2>&1; then
     echo "ollama already running on :11434"
     return 0
@@ -56,6 +57,7 @@ olstart() {
 
 # Stop any local `ollama serve` process started by olstart / olserve.
 olstop() {
+  _help "$1" 'usage: olstop' 'Stop ollama serve.' && return
   if pkill -f 'ollama serve'; then
     echo "stopped ollama"
   else
@@ -96,6 +98,8 @@ olpull() { ollama pull "$@"; }
 
 # Search ollama.com's model library in the browser. Usage: olsearch [query...]
 olsearch() {
+  _help "$1" \
+    'usage: olsearch [query...]' 'Search the ollama model library in the browser.' && return
   local url="https://ollama.com/search"
   if (( $# )); then
     url="$url?q=${(j:+:)@}"
@@ -115,6 +119,8 @@ olunload() { _ol_call "ollama stop"   "ollama ps"   stop   "$@"; }
 # Load a model into memory without chatting. No-arg form fuzzy-picks an
 # installed model. Optional second arg sets keep_alive (default 1h).
 olload() {
+  _help "$1" \
+    'usage: olload [model] [keep_alive=1h]' 'Load a model into memory; fuzzy-picks when no model is given.' && return
   local m=$1 keep=${2:-1h}
   if [[ -z $m ]]; then
     m=$(_ol_pick "ollama load" ollama list) || return 130

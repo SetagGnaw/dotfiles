@@ -3,6 +3,8 @@
 # shadow this function (aliases expand before function lookup).
 unalias gra 2>/dev/null
 function gra(){
+    _help "$1" \
+        'usage: gra <url> [remote=origin]' 'Add a remote, then push HEAD to it and set it as upstream.' && return
     local remote=${2:-origin}
     git remote add $remote $1
     git push -u $remote HEAD  # -u sets upstream so future git pull/push need no args
@@ -14,6 +16,7 @@ function gs(){
 
 # gall — stage all, commit, and push
 function gall(){
+	_help "$1" 'usage: gall' 'Stage all, commit, and push.' && return
 	# safe version
 	# git add --all && git commit && git push
 
@@ -24,12 +27,16 @@ function gall(){
 
 # gup — stage all, commit with message "update", and push
 function gup(){
+	_help "$1" \
+		'usage: gup' 'Stage all, commit with message "update", and push.' && return
 	git add --all && git commit -m "update"
 	git push 2> /dev/null
 }
 
 # gac — stage all and commit (no push)
 function gac(){
+	_help "$1" \
+		'usage: gac [git-commit-args...]' 'Stage all and commit (no push).' && return
 	git add --all && git commit "$@"
 }
 
@@ -44,6 +51,8 @@ function gcoo(){
 
 # gunlock — remove stale index.lock files (main repo + submodules) if no git process is running
 function gunlock(){
+	_help "$1" \
+		'usage: gunlock' 'Remove stale index.lock files if no git process is running.' && return
 	local repo_root
 	repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || {
 		echo "gunlock: not inside a git repository" >&2

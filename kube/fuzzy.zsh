@@ -25,6 +25,8 @@
 # kfl — fuzzy pod logs (multi-container aware)
 # Usage: kfl [namespace|-A] [extra kubectl logs flags]
 kfl() {
+  _help "$1" \
+    'usage: kfl [namespace|-A] [kubectl-logs-flags...]' 'Fuzzy-pick a pod and stream its logs.' && return
   local ns=$(_kf_ns "$1"); shift 2>/dev/null
   local sel
   sel=$(kubectl get pods ${=ns} --no-headers --show-labels 2>/dev/null \
@@ -49,6 +51,8 @@ kfl() {
 # kfe — fuzzy exec into pod (bash → sh fallback)
 # Usage: kfe [namespace|-A]
 kfe() {
+  _help "$1" \
+    'usage: kfe [namespace|-A]' 'Fuzzy-pick a pod and open a shell in it.' && return
   local ns=$(_kf_ns "$1")
   local sel
   sel=$(kubectl get pods ${=ns} --no-headers --show-labels 2>/dev/null \
@@ -64,6 +68,8 @@ kfe() {
 # kfd — fuzzy describe any resource (pick type interactively if omitted)
 # Usage: kfd [namespace|-A] [resource-type]
 kfd() {
+  _help "$1" \
+    'usage: kfd [namespace|-A] [resource-type]' 'Fuzzy-pick a resource and describe it.' && return
   local ns_arg="" resource_type=""
 
   # Route args: detect if first arg is a namespace/flag or resource type
@@ -105,6 +111,8 @@ kfd() {
 # kfg — fuzzy get across ALL resources (single picker, type/name in first column)
 # Usage: kfg [namespace|-A]
 kfg() {
+  _help "$1" \
+    'usage: kfg [namespace|-A]' 'Fuzzy-pick a resource and get its YAML.' && return
   local ns=$(_kf_ns "$1")
   local sel
   sel=$(kubectl get all ${=ns} --no-headers --show-labels 2>/dev/null \
@@ -125,6 +133,8 @@ kfg() {
 # kfcr — fuzzy kubectl create: pick resource type (kubectl create)
 # Usage: kfcr [-dr] [namespace]
 kfcr() {
+  _help "$1" \
+    'usage: kfcr [-dr] [namespace]' 'Guided kubectl create. -dr: dry run.' && return
   local dry_run=0
   local -a passargs=()
   for arg in "$@"; do [[ "$arg" == "-dr" ]] && dry_run=1 || passargs+=("$arg"); done
@@ -300,6 +310,8 @@ kfcr() {
 # kfrun — fuzzy imperative: kubectl run (pod) or kubectl expose (service)
 # Usage: kfrun [-dr] [-it] [namespace]
 kfrun() {
+  _help "$1" \
+    'usage: kfrun [-dr] [-it] [namespace]' 'Guided kubectl run or expose. -dr: dry run; -it: shell into the new pod.' && return
   local dry_run=0 it=0
   local -a passargs=()
   for arg in "$@"; do
@@ -396,6 +408,8 @@ kfrun() {
 # kfrm — fuzzy delete any resource with confirmation (multi-select)
 # Usage: kfrm [namespace|-A]
 kfrm() {
+  _help "$1" \
+    'usage: kfrm [namespace|-A]' 'Fuzzy-pick resources and delete them (asks to confirm).' && return
   local ns=$(_kf_ns "$1")
   local sel
   sel=$(kubectl get all ${=ns} --no-headers --show-labels 2>/dev/null \
@@ -421,6 +435,8 @@ kfrm() {
 # kfsec — fuzzy pick secret and decode all keys
 # Usage: kfsec [namespace|-A]
 kfsec() {
+  _help "$1" \
+    'usage: kfsec [namespace|-A]' 'Fuzzy-pick a secret and decode its keys.' && return
   local ns=$(_kf_ns "$1")
   local sel
   sel=$(kubectl get secrets ${=ns} --no-headers --show-labels 2>/dev/null \
@@ -437,6 +453,8 @@ kfsec() {
 # kfla — fuzzy pick any resource → add or remove a label
 # Usage: kfla [namespace|-A]
 kfla() {
+  _help "$1" \
+    'usage: kfla [namespace|-A]' 'Fuzzy-pick a resource and add or remove a label.' && return
   local ns=$(_kf_ns "$1")
   local sel
   sel=$(kubectl get all ${=ns} --no-headers --show-labels 2>/dev/null \
@@ -486,6 +504,8 @@ kfla() {
 # kfcm — fuzzy pick configmap and view
 # Usage: kfcm [namespace|-A]
 kfcm() {
+  _help "$1" \
+    'usage: kfcm [namespace|-A]' 'Fuzzy-pick a configmap and view it.' && return
   local ns=$(_kf_ns "$1")
   local sel
   sel=$(kubectl get configmaps ${=ns} --no-headers --show-labels 2>/dev/null \
@@ -500,6 +520,7 @@ kfcm() {
 # Usage: kfcan [namespace|-A]
 # Optionally impersonate a user/serviceaccount with --as
 kfcan() {
+  _help "$1" 'usage: kfcan [namespace|-A]' 'Fuzzy kubectl auth can-i.' && return
   local ns=$(_kf_ns "$1")
 
   local verb

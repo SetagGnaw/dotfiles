@@ -5,8 +5,21 @@
 # `count` times (default 1), giving one tab per tool instance.
 set -euo pipefail
 
+if [[ ${1:-} == -h || ${1:-} == --help ]]; then
+  echo "usage: zlaunch <layout-name> [count] [zellij-args...]"
+  echo "Start a new zellij session from zellij/layouts/<layout-name>.kdl."
+  exit 0
+fi
+
 name="${1:?usage: zlaunch <layout-name> [count] [zellij args...]}"
 shift
+
+if [[ ${1:-} == -h || ${1:-} == --help ]]; then
+  echo "usage: $name [count] [zellij-args...]"
+  echo "Start a new zellij session from the $name layout."
+  echo "count: number of tool tabs (default 1)."
+  exit 0
+fi
 
 if command -v zellij >/dev/null 2>&1; then
   zellij_bin="$(command -v zellij)"

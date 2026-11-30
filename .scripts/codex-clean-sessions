@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Archive saved Codex sessions outside one directory; preview unless --apply is used."""
+
+import argparse
+from collections import Counter
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", nargs="?", default=os.getcwd(),
+                        help="directory to keep (default: current directory)")
+    parser.add_argument("--apply", action="store_true",
+                        help="archive sessions in every other directory, across Codex")
+    args = parser.parse_args()
+    keep = Path(args.directory).expanduser().resolve(strict=True)
+    if not keep.is_dir():
+        parser.error(f"not a directory: {keep}")
+    codex_home = Path(os.environ.get("CODEX_HOME", "~/.codex")).expanduser()
+    databases = list(codex_home.glob("state_[0-9]*.sqlite"))
+    if not databases:
+        parser.error(f"no Codex session database in {codex_home}")
+    database = max(databases, key=lambda p: int(p.stem.split("_")[-1]))
+
+    # Read metadata only. Missing legacy transcripts are stale index entries,
+    # rather than saved sessions that the command center can open.
+    with sqlite3.connect(database.as_uri() + "?mode=ro", uri=True) as connection:
+        rows = connection.execute(
+            "SELECT id, cwd, rollout_path FROM threads WHERE archived = 0"
+        ).fetchall()
+    saved = [(sid, cwd) for sid, cwd, path in rows if Path(path).exists()]
+    targets = [(sid, cwd) for sid, cwd in saved if Path(cwd).resolve() != keep]
+    print(f"Keep: {keep}")
+    print(f"Keep {len(saved) - len(targets)} saved session(s); archive {len(targets)} elsewhere.",
+          flush=True)
+    for cwd, count in sorted(Counter(cwd for _, cwd in targets).items()):
+        print(f"  {count:4}  {cwd}")
+    if not args.apply:
+        print("Preview only. Add --apply to archive these sessions globally.")
+        return 0
+    if not targets:
+        return 0
+
+    # Use the supported CLI so Codex maintains its history and archive state.
+    # Keep an ID manifest to make restoring this particular batch straightforward.
+    log_dir = codex_home / "session-cleanups"
+    log_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
+    manifest = log_dir / f"{stamp}.jsonl"
+    failures = 0
+    with manifest.open("x") as log:
+        manifest.chmod(0o600)
+        log.write(json.dumps({"keep": str(keep), "targets": targets}) + "\n")
+        log.flush()
+        for index, (sid, cwd) in enumerate(targets, 1):
+            result = subprocess.run(["codex", "archive", sid], capture_output=True,
+                                    text=True, timeout=60)
+            ok = result.returncode == 0
+            log.write(json.dumps({"id": sid, "cwd": cwd, "archived": ok}) + "\n")
+            log.flush()
+            if not ok:
+                failures += 1
+                print(f"Failed {sid}: {result.stderr.strip() or result.stdout.strip()}",
+                      file=sys.stderr, flush=True)
+            if index % 25 == 0 or index == len(targets):
+                print(f"Processed {index}/{len(targets)}; failures: {failures}", flush=True)
+    print(f"Archived {len(targets) - failures} session(s). Manifest: {manifest}")
+    print("Restore a session with: codex unarchive SESSION_ID")
+    return int(bool(failures))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

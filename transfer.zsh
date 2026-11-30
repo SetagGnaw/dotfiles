@@ -51,6 +51,8 @@ _transfer_resolve() {
 }
 
 pin-host() {
+  _help "$1" \
+    'usage: pin-host [user@host]' 'Pin the transfer destination, or show it when no arg is given.' && return
   if [[ -z $1 ]]; then
     local current
     current=$(_transfer_host)
@@ -66,6 +68,7 @@ pin-host() {
 }
 
 unpin-host() {
+  _help "$1" 'usage: unpin-host' 'Forget the pinned host.' && return
   command rm -f "$_transfer_host_file"
   echo "pinned host cleared"
 }
@@ -73,6 +76,8 @@ unpin-host() {
 # scp send. Last arg may be a destination (user@host[:path], host:path, or
 # :path). Otherwise files go to "<pinned>:~/shared/" (basename preserved).
 send() {
+  _help "$1" \
+    'usage: send <file>... [user@host[:path] | :path]' 'scp files; defaults to ~/shared/ on the pinned host.' && return
   if [[ $# -lt 1 ]]; then
     echo "Usage: send <file>... [user@host[:path] | :path]" >&2
     return 1
@@ -108,6 +113,8 @@ send() {
 
 # rsync send (recursive, compressed, with progress + partial resume).
 sendr() {
+  _help "$1" \
+    'usage: sendr <path>... [user@host[:path] | :path]' 'rsync paths; defaults to ~/shared/ on the pinned host.' && return
   if [[ $# -lt 1 ]]; then
     echo "Usage: sendr <path>... [user@host[:path] | :path]" >&2
     return 1
@@ -141,6 +148,8 @@ sendr() {
 
 # scp pull. First arg is remote (pinned by default), optional second is local dest.
 get() {
+  _help "$1" \
+    'usage: get <remote-path> [local-dest]' 'scp from the pinned host, or from an explicit host:path.' && return
   if [[ $# -lt 1 ]]; then
     echo "Usage: get <remote-path> [local-dest]" >&2
     return 1
@@ -163,6 +172,8 @@ get() {
 
 # rsync pull (recursive, compressed, with progress + partial resume).
 getr() {
+  _help "$1" \
+    'usage: getr <remote-path> [local-dest]' 'rsync from the pinned host, or from an explicit host:path.' && return
   if [[ $# -lt 1 ]]; then
     echo "Usage: getr <remote-path> [local-dest]" >&2
     return 1

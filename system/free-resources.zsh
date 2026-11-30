@@ -13,6 +13,8 @@ function hogs() {
 
 # Interactively kill processes (fzf multi-select). Arg: mem|cpu|threads (default mem)
 function killhogs() {
+  _help "$1" \
+    'usage: killhogs [mem|cpu|threads]' 'Fuzzy-pick processes to kill (default: mem).' && return
   local mode="${1:-mem}"
   local list header
   case "$mode" in
@@ -47,6 +49,8 @@ function killhogs() {
 
 # Free inactive memory and system caches
 function freemem() {
+  _help "$1" \
+    'usage: freemem' 'Purge inactive memory and flush system caches (uses sudo).' && return
   local before=$(memory_pressure 2>/dev/null | awk '/System-wide memory free percentage/{print $NF}')
   echo "Before: ${before:-?} free"
 
@@ -83,6 +87,8 @@ function freemem() {
 
 # Kill heavy background apps I don't need while coding
 function codemode() {
+  _help "$1" \
+    'usage: codemode' 'Force-quit heavy background apps, then purge memory (uses sudo).' && return
   local targets=(
     "Slack" "Discord" "Spotify" "zoom.us" "Microsoft Teams"
     "Docker Desktop" "Dropbox" "OneDrive" "Google Drive"
@@ -101,6 +107,8 @@ function codemode() {
 # Uninstall unneeded VS Code extensions (fzf multi-select).
 # Heavy/bloaty ones from vscode-extensions.md are pre-marked with ★.
 function vscode_trim() {
+  _help "$1" \
+    'usage: vscode_trim' 'Fuzzy-pick VS Code extensions to uninstall.' && return
   command -v code &>/dev/null || { echo "code CLI not on PATH"; return 1 }
   local heavy=(
     ms-vscode.cpptools ms-vscode.cpptools-extension-pack

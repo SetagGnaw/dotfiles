@@ -18,6 +18,8 @@ alias rmf="rm -rf"
 # Load a lab's own aliases, using an explicit path or the nearest ancestor lab.
 unalias activate 2>/dev/null || true
 function activate() {
+  _help "$1" \
+    'usage: activate [lab-directory-or-activation-script]' 'Source a lab'\''s activate.sh; defaults to the nearest ancestor lab.' && return
   local activate_dir activate_script
   if (( $# > 1 )); then
     print -u2 -- 'Usage: activate [absolute-lab-directory-or-activation-script]'
@@ -70,6 +72,7 @@ function ppath(){
 # Copy a file with a -2 suffix, preserving extension
 # Usage: cp2 filename.txt  →  creates filename-2.txt
 cp2() {
+  _help "$1" 'usage: cp2 <file>' 'Copy a file to <name>-2.<ext>.' && return
   # Split on the basename only, so a dot in a directory component or a
   # dotfile / extension-less name does not produce a bogus target.
   local src=$1 dir=${1:h} base=${1:t} name ext
@@ -85,6 +88,8 @@ cp2() {
 # Usage: wtf curl -s
 #        wtf git --no-pager
 wtf() {
+  (( $# == 1 )) && _help "$1" 'usage: wtf <command> <flag>' \
+    'Explain what a command flag does.' && return
   local cmd="$1" flag="$2" out
   if [[ -z "$cmd" || -z "$flag" ]]; then
     echo "Usage: wtf <command> <flag>"
@@ -105,6 +110,8 @@ wtf() {
 # Kill whatever process is listening on a given port
 # Usage: portkill 3000
 portkill() {
+  _help "$1" \
+    'usage: portkill <port>' 'Force-kill the process listening on a port.' && return
   # lsof -t prints one pid per line; zsh does not word-split, so collect them
   # into an array before passing to kill.
   local -a pids

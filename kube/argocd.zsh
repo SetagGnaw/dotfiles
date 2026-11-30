@@ -55,6 +55,7 @@ _af_resolve() {
 # afc: switch argocd context (server), like kubectx for argocd
 # Usage: afc [server]
 afc() {
+  _help "$1" 'usage: afc [server]' 'Switch argocd context.' && return
   if [[ -n "$1" ]]; then
     argocd context "$1"
     return
@@ -72,6 +73,8 @@ afc() {
 # afg: get an app (resource tree, sync status, health)
 # Usage: afg [app]
 afg() {
+  _help "$1" \
+    'usage: afg [app]' 'Show an app'\''s resource tree, sync status, and health.' && return
   local app
   app=$(_af_resolve "$1" "Get: select app") || return
   [[ -z "$app" ]] && return 1
@@ -83,6 +86,7 @@ afg() {
 # Note: `argocd app diff` exits 1 when a diff exists. That is success, not
 # failure, so do not chain it with &&.
 afd() {
+  _help "$1" 'usage: afd [app]' 'Diff the live cluster against git.' && return
   local app
   app=$(_af_resolve "$1" "Diff: select app") || return
   [[ -z "$app" ]] && return 1
@@ -92,6 +96,8 @@ afd() {
 # afs: sync an app to its git desired state
 # Usage: afs [-p] [app]     -p also prunes resources git no longer declares
 afs() {
+  _help "$1" \
+    'usage: afs [-p] [app]' 'Sync an app. -p also prunes resources git no longer declares.' && return
   local prune=0
   local -a passargs=()
   for arg in "$@"; do
@@ -116,6 +122,8 @@ afs() {
 # afl: stream logs for an app's pods
 # Usage: afl [app] [extra argocd app logs flags]
 afl() {
+  _help "$1" \
+    'usage: afl [app] [argocd-app-logs-flags...]' 'Stream an app'\''s logs.' && return
   local app
   app=$(_af_resolve "$1" "Logs: select app") || return
   [[ -z "$app" ]] && return 1
@@ -126,6 +134,8 @@ afl() {
 # afh: show history, pick a revision, roll back to it
 # Usage: afh [app]
 afh() {
+  _help "$1" \
+    'usage: afh [app]' 'Pick a revision from history and roll back to it.' && return
   local app
   app=$(_af_resolve "$1" "History: select app") || return
   [[ -z "$app" ]] && return 1
@@ -157,6 +167,8 @@ afh() {
 # afy: rendered manifests for an app, saved to file or printed
 # Usage: afy [app]
 afy() {
+  _help "$1" \
+    'usage: afy [app]' 'Save or print an app'\''s rendered manifests.' && return
   local app
   app=$(_af_resolve "$1" "Manifests: select app") || return
   [[ -z "$app" ]] && return 1
@@ -166,6 +178,7 @@ afy() {
 # afrm: delete app(s) with confirmation (multi-select)
 # Usage: afrm [app]
 afrm() {
+  _help "$1" 'usage: afrm [app]' 'Delete apps (asks to confirm).' && return
   local -a apps
   if [[ -n "$1" ]]; then
     apps=("$1")

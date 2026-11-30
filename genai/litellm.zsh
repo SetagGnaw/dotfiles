@@ -53,6 +53,8 @@ litserve() { ( _litellm_env; litellm --port "$_litellm_port" "$@" ); }
 
 # Start the proxy in the background, logging to /tmp/litellm.log.
 litstart() {
+  _help "$1" \
+    'usage: litstart [litellm-args...]' 'Start the proxy in the background.' && return
   if curl -fsS -m 1 "http://localhost:$_litellm_port/health/liveliness" >/dev/null 2>&1; then
     echo "litellm already running on :$_litellm_port"
     return 0
@@ -79,6 +81,7 @@ litstart() {
 
 # Stop the background proxy started by litstart.
 litstop() {
+  _help "$1" 'usage: litstop' 'Stop the background proxy.' && return
   if pkill -f 'litellm --port'; then
     echo "stopped litellm"
   else
@@ -88,6 +91,8 @@ litstop() {
 
 # Stop the proxy (if running) and start it again. Args forwarded to litstart.
 litrestart() {
+  _help "$1" \
+    'usage: litrestart [litellm-args...]' 'Restart the background proxy.' && return
   litstop
   local i
   for i in {1..10}; do
@@ -134,6 +139,8 @@ litmodels() {
 
 # Quick chat completion against the local proxy. Usage: litchat <model> <prompt...>
 litchat() {
+  _help "$1" \
+    'usage: litchat <model> <prompt...>' 'One chat completion against the local proxy.' && return
   if (( $# < 2 )) || [[ -z $1 ]]; then
     echo "usage: litchat <model> <prompt...>" >&2
     return 1
@@ -151,6 +158,8 @@ litchat() {
 # Generate a random master key and write it to ~/.litellm_master_key (chmod
 # 600). Restart the proxy to apply.
 litsetkey() {
+  _help "$1" \
+    'usage: litsetkey' 'Generate a new master key, overwriting ~/.litellm_master_key.' && return
   local key="sk-$(openssl rand -hex 24)"
   # umask in a subshell so it does not stick to the interactive shell; chmod
   # also tightens a pre-existing file.
@@ -163,6 +172,7 @@ litsetkey() {
 # Set / change the admin UI password. Prompts (no echo) and writes
 # ~/.litellm_ui_password (chmod 600). Restart the proxy to apply.
 litsetpw() {
+  _help "$1" 'usage: litsetpw' 'Set the admin UI password.' && return
   local pw1 pw2
   printf "New UI password: " >&2; read -rs pw1; echo >&2
   printf "Confirm:         " >&2; read -rs pw2; echo >&2

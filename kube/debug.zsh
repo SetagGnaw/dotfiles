@@ -6,6 +6,8 @@
 # debug - ephemeral container into a pod; picks image interactively if not given
 # usage: kdebug <pod> [image]
 function kdebug() {
+  _help "$1" \
+    'usage: kdebug <pod> [image]' 'Attach an ephemeral debug container; prompts for an image if omitted.' && return
   local pod=${1:?usage: kdebug <pod> [image]}
   local image=$2
 

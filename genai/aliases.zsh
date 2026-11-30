@@ -103,7 +103,10 @@ _aih_scan() {
   done
 }
 
+# List every helper, grouped by tool.
 aih() {
+  _help "$1" \
+    'usage: aih [tool...]' 'List AI CLI helpers, grouped by tool.' && return
   local -a tools=() t
   for t in "$@"; do tools+=("$(_aih_tool "$t")") || return 1; done
   _aih_scan "${tools[@]}" | awk -F'\t' '
@@ -138,7 +141,8 @@ _aip_pick_tool() {
   done | _aip_fzf \
       --prompt="tool> " \
       --header="Enter: browse helpers   Esc: quit" \
-      --preview="zsh -c 'source ${(q)_aih_self}; aih {1}'" \
+      --preview="zsh -c 'source ${(q)_aih_self:h:h}/help.zsh
+        source ${(q)_aih_self}; aih {1}'" \
     | awk '{print $1}'
 }
 
@@ -158,7 +162,10 @@ _aip_pick_helper() {
     | awk -F'\t' '{gsub(/ /, "", $1); print $1}'
 }
 
+# Pick a tool, then fuzzy-pick one of its helpers.
 aip() {
+  _help "$1" \
+    'usage: aip [tool]' 'Fuzzy-pick an AI CLI helper and put it on the prompt.' && return
   local tool name
   if (( $# )); then
     tool=$(_aih_tool "$1") || return 1

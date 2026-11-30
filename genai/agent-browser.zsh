@@ -10,11 +10,16 @@ absnap() { agent-browser snapshot "$@"; }
 abchat() { agent-browser chat "$@"; }
 
 # Kill all running agent-browser processes.
-abkill() { pkill -f agent-browser; }
+abkill() {
+  _help "$1" 'usage: abkill' 'Kill all agent-browser processes.' && return
+  pkill -f agent-browser
+}
 
 # Observability dashboard: `abdash` to start (port 4848) and open in the
 # default browser, `abdash stop`, or `abdash start --port N` for a custom port.
 abdash() {
+  _help "$1" \
+    'usage: abdash [start [--port N] | stop]' 'Run the agent-browser dashboard (default port 4848).' && return
   local sub=${1:-start} port=4848 i
   for (( i = 1; i <= $#; i++ )); do
     [[ ${@[i]} == "--port" && -n ${@[i+1]} ]] && port=${@[i+1]}
@@ -47,6 +52,8 @@ abls() { agent-browser profiles "$@"; }
 #   abp Gates open https://...       # match by display name (resolved to dir)
 #   abp "Profile 2" snapshot         # or directly by directory
 abp() {
+  _help "$1" \
+    'usage: abp [profile [agent-browser-args...]]' 'Run agent-browser with a Chrome profile; fuzzy-picks when no arg is given.' && return
   local profile dir name
   if (( $# == 0 )); then
     local pick

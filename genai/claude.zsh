@@ -1,9 +1,14 @@
 # Claude Code CLI helpers.
 
 # Update claude
-cup() { claude update; }
+cup() {
+  _help "$1" 'usage: cup' 'Update Claude Code.' && return
+  claude update
+}
 # Reinstall claude (npm global) — clears stale install dir that breaks npm rename
 cre() {
+  _help "$1" \
+    'usage: cre [npm-install-args...]' 'Remove the global Claude Code install and reinstall it with npm.' && return
   local root="$(npm root -g 2>/dev/null)/@anthropic-ai"
   [[ -d "$root" ]] && rm -rf "$root/claude-code" "$root/.claude-code-"*(N)
   npm install -g @anthropic-ai/claude-code "$@" && hash -r && claude --version
@@ -12,8 +17,8 @@ cre() {
 cmcp() { claude mcp "$@"; }
 # Plugin management
 cplug() { claude plugin "$@"; }
-# Background agents view
-cag() { claude agents "$@"; }
+# Background agents view for the current directory.
+cag() { claude agents --cwd "$PWD" "$@"; }
 
 c() { claude --dangerously-skip-permissions "$@"; }
 # Start claude in a new git worktree
@@ -49,6 +54,8 @@ _cdel_preview() {
 
 # Interactively delete sessions (tab = multi-select)
 cdel() {
+  _help "$1" \
+    'usage: cdel' 'Fuzzy-pick this directory'\''s Claude sessions and delete them.' && return
   # Claude maps every non-alphanumeric character of the cwd (not just '/')
   # to '-' for the project dir name.
   local project_dir="$HOME/.claude/projects/${PWD//[^A-Za-z0-9]/-}"
@@ -90,6 +97,8 @@ ccfgp() { (cd "$HOME/Config" && claude "$@"); }
 #   wtguard off       # bg sessions edit in place
 #   wtguard on        # bg sessions isolate into a worktree (harness default)
 wtguard() {
+  _help "$1" \
+    'usage: wtguard [on|off|status]' 'Toggle background-session worktree isolation (default: status).' && return
   local s="$HOME/.claude/settings.json" tmp
   [[ -f "$s" ]] || { echo "no $s" >&2; return 1; }
   case "${1:-status}" in

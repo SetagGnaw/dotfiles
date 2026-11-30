@@ -806,6 +806,8 @@ alias klao='kubectl label --overwrite'
 # Note: to remove by selector use kl directly:
 #   kl pods -l app=nginx env-              # remove 'env' from matching pods
 function klarm() {
+  _help "$1" \
+    'usage: klarm <resource-type> <name> <key> [key2 ...]' 'Remove labels from a resource.' && return
   if (( $# < 3 )); then
     echo "usage: klarm <resource-type> <name> <key> [key2 ...]" >&2
     return 1

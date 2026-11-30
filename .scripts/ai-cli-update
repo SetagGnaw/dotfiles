@@ -3,6 +3,12 @@
 # Run daily by launchd (com.gateswang.ai-cli-update); helpers in system/automation.zsh.
 # Logs to ~/Library/Logs/ai-cli-update.log via launchd stdout/stderr redirection.
 
+if [[ ${1:-} == -h || ${1:-} == --help ]]; then
+  echo "usage: ai-cli-update"
+  echo "Update claude, codex, and agy to their latest versions."
+  exit 0
+fi
+
 setopt null_glob
 
 # launchd starts with a minimal PATH. Rebuild it from path.txt exactly like

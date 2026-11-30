@@ -298,6 +298,8 @@ mpinfo() {
 
 # Print the IPv4 address of a VM, or list all running VM IPs.
 mpip() {
+  _help "$1" \
+    'usage: mpip [vm]' 'Print a VM'\''s IPv4 address, or list all VM IPs.' && return
   if (( $# > 0 )); then
     command multipass info "$1" 2>/dev/null | awk '/IPv4:/ {print $2}'
   else

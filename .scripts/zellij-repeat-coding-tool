@@ -4,6 +4,12 @@
 
 setopt no_unset pipe_fail
 
+if [[ ${1:-} == -h || ${1:-} == --help ]]; then
+  echo "usage: zellij-repeat-coding-tool"
+  echo "Repeat the coding tool of a sibling zellij pane (run from a keybinding)."
+  exit 0
+fi
+
 self_id="${ZELLIJ_PANE_ID:-}"
 [[ -n "$self_id" ]] || exit 1
 fallback_focus_id=""

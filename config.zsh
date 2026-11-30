@@ -31,6 +31,7 @@ function rc(){
 }
 
 function rz(){
+  _help "$1" 'usage: rz' 'Re-source .zshrc.' && return
   unset _comp_setup
   source "$ZSHPATH" || return
   rehash
@@ -41,6 +42,7 @@ function rz(){
 }
 
 function rccache(){
+  _help "$1" 'usage: rccache' 'Delete the zsh completion caches.' && return
   local cache="${ZSH_CACHE_DIR:-$HOME/.oh-my-zsh/cache}"
   rm -f "$cache/completions/_kubectl"
   rm -f ~/.zcompdump*
@@ -48,6 +50,8 @@ function rccache(){
 }
 
 function brewsync(){
+  _help "$1" \
+    'usage: brewsync' 'Overwrite Config/Brewfile with a fresh brew bundle dump.' && return
   command brew bundle dump \
     --file "$CONFIGPATH/Brewfile" \
     --force \

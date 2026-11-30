@@ -29,6 +29,7 @@ chri() {
 
 # List Chrome profiles as "<directory>\t<display name>".
 chrls() {
+  _help "$1" 'usage: chrls' 'List Chrome profiles.' && return
   jq -r '.profile.info_cache | to_entries[] | "\(.key)\t\(.value.name // .value.shortcut_name // "?")"' \
     "$_chrome_local_state"
 }
@@ -37,6 +38,8 @@ chrls() {
 # available profiles; otherwise resolves the first arg by display name or
 # directory (e.g. "Gates" or "Profile 2") and forwards the rest as URLs/files.
 chrp() {
+  _help "$1" \
+    'usage: chrp [profile-name-or-directory [url-or-file...]]' 'Open Chrome with a profile; fuzzy-picks when no arg is given.' && return
   local dir
   if (( $# == 0 )); then
     # Two columns: display name (sortable, primary key) then [directory].

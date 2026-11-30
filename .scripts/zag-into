@@ -19,6 +19,13 @@
 #   ZAG_INTO_NAME   override the auto-derived session name shown in agent view.
 set -euo pipefail
 
+if [[ ${1:-} == -h || ${1:-} == --help ]]; then
+  echo "usage: zag-into <repo> <task...>"
+  echo "Dispatch a background Claude Code session rooted in <repo>."
+  echo "ZAG_INTO_NAME overrides the session name."
+  exit 0
+fi
+
 if [[ $# -lt 2 ]]; then
   echo "usage: zag-into <repo> <task...>" >&2
   exit 2

@@ -1,13 +1,18 @@
 # prometheus
 promstart(){
+    _help "$1" \
+        'usage: promstart' 'Run prometheus with ./prometheus.yml.' && return
     pwd
     prometheus --config.file=./prometheus.yml 
 }
 promrestart(){
+    _help "$1" \
+        'usage: promrestart' 'Send prometheus SIGHUP to reload its config.' && return
     # curl -X POST http://localhost:9090/-/reload
     kill -HUP $(pgrep prometheus)
 }
 promkill(){
+    _help "$1" 'usage: promkill' 'Kill prometheus.' && return
     pkill prometheus
 }
 promstatus(){
@@ -17,9 +22,13 @@ promstatus(){
 
 # alertmanager
 alertstart(){
+    _help "$1" \
+        'usage: alertstart' 'Run alertmanager with ./alertmanager.yml.' && return
     alertmanager --config.file=./alertmanager.yml 
 }
 alertrestart(){
+    _help "$1" \
+        'usage: alertrestart' 'Kill alertmanager and run it again.' && return
     pkill alertmanager && alertmanager --config.file=./alertmanager.yml 
 }
 alertstatus(){
@@ -45,9 +54,12 @@ nodestart_helper(){
     )
 }
 nodestart(){
+    _help "$1" \
+        'usage: nodestart' 'Start node_exporter on ports 8081, 8082, and 9100.' && return
     nodestart_helper 2>&1 &
 }
 nodekill(){
+    _help "$1" 'usage: nodekill' 'Kill node_exporter.' && return
     pkill node_exporter
 }
 nodestatus(){

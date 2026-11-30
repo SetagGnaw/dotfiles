@@ -9,6 +9,7 @@ alias je='just --evaluate'
 
 # alias jc='just --choose'
 jc() {
+    _help "$1" 'usage: jc' 'Fuzzy-pick a just recipe and run it.' && return
     local pick recipe
     pick=$(just --list --unsorted 2>/dev/null | awk '
         /^Available recipes:/ { next }

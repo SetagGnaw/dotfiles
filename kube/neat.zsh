@@ -22,6 +22,8 @@ function kneat()  { kubectl neat "$@"; }
 
 # knp — fuzzy pick pod(s), view clean yaml
 knp() {
+  _help "$1" \
+    'usage: knp [namespace|-A]' 'Fuzzy-pick pods and view neat YAML.' && return
   local ns=$(_kf_ns "$1")
   local -a sels
   sels=("${(@f)$(kubectl get pods ${=ns} --no-headers 2>/dev/null \
@@ -40,6 +42,8 @@ knp() {
 
 # knd — fuzzy pick deployment(s), view clean yaml
 knd() {
+  _help "$1" \
+    'usage: knd [namespace|-A]' 'Fuzzy-pick deployments and view neat YAML.' && return
   local ns=$(_kf_ns "$1")
   local -a sels
   sels=("${(@f)$(kubectl get deployments ${=ns} --no-headers 2>/dev/null \
@@ -58,6 +62,8 @@ knd() {
 
 # knsvc — fuzzy pick service(s), view clean yaml
 knsvc() {
+  _help "$1" \
+    'usage: knsvc [namespace|-A]' 'Fuzzy-pick services and view neat YAML.' && return
   local ns=$(_kf_ns "$1")
   local -a sels
   sels=("${(@f)$(kubectl get services ${=ns} --no-headers 2>/dev/null \
@@ -76,6 +82,8 @@ knsvc() {
 
 # kn — fuzzy pick any resource type, then pick instance(s), view clean yaml
 kn() {
+  _help "$1" \
+    'usage: kn [namespace|-A]' 'Fuzzy-pick a resource type, then instances, and view neat YAML.' && return
   local ns=$(_kf_ns "$1")
   local resource_type
   resource_type=$(kubectl api-resources --no-headers --verbs=get 2>/dev/null \

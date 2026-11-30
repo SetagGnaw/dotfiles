@@ -15,5 +15,7 @@ function tfshow(){
 
 # for share images project
 function remake(){
+    _help "$1" \
+        'usage: remake' 'terraform destroy then apply, both with -auto-approve.' && return
     tfd -auto-approve && tfa -auto-approve
 }

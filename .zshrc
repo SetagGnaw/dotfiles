@@ -168,7 +168,8 @@ fi
 # history -> completion, whose `fzf --zsh` must be the last to bind ^R).
 config_dir="/Users/gateswang/Config"
 
-# Core shell behavior
+# Core shell behavior (help.zsh defines _help, used by later files)
+source "$config_dir/help.zsh"
 source "$config_dir/navigation.zsh"
 source "$config_dir/shortcuts.zsh"
 source "$config_dir/config.zsh"
