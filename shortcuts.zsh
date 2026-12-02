@@ -12,7 +12,7 @@ alias -g HL="--help 2>&1 | less"
 alias -g C="2>&1 | pbcopy"
 alias -g G="| grep"
 
-alias cl="clear"
+alias q="clear"
 alias rmf="rm -rf"
 
 # Load a lab's own aliases, using an explicit path or the nearest ancestor lab.

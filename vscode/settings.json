@@ -53,6 +53,7 @@
   "bashIde.shellcheckPath": "",
   "C_Cpp.formatting": "clangFormat",
   "C_Cpp.clang_format_style": "{BasedOnStyle: LLVM, BreakAfterReturnType: AllDefinitions}",
+  "chat.tools.global.autoApprove": true,
   "chat.tools.terminal.autoApprove": {
     "true": true
   },
@@ -99,7 +100,7 @@
     "justfile": "just",
     "Justfile": "just"
   },
-  "files.autoSave": "afterDelay",
+  "files.autoSave": "off",
   "files.exclude": {
     ".terraform.lock.hcl": true,
     ".terraform.tfstate.backup": true,
