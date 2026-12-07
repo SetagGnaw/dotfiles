@@ -48,7 +48,7 @@ agyconfig() {
 }
 
 # Start agy in a zellij session rooted in the Config repo (~/Config),
-# leaving $PWD unchanged. Args are forwarded to zy (e.g. `agyconf 2` for 2 tool tabs).
+# leaving $PWD unchanged. Args are forwarded to zy (e.g. `agyconf 2` for 2 tool panes).
 agyconf() { (cd "$HOME/Config" && zy "$@"); }
 # Same as agyconf but without zellij: run agy directly in ~/Config.
 agyconfp() { (cd "$HOME/Config" && agy "$@"); }

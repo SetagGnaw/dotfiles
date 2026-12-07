@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Start a new zellij session from a layout in zellij/layouts.
 # Usage: zlaunch <layout-name> [count] [zellij args...]
-# The layout's `// tool-tab:begin` .. `// tool-tab:end` block is repeated
-# `count` times (default 1), giving one tab per tool instance.
+# The layout's `// tool-pane:begin` .. `// tool-pane:end` block is repeated
+# `count` times (default 1), keeping tool panes and a terminal in one tab.
 set -euo pipefail
 
 if [[ ${1:-} == -h || ${1:-} == --help ]]; then
@@ -17,7 +17,7 @@ shift
 if [[ ${1:-} == -h || ${1:-} == --help ]]; then
   echo "usage: $name [count] [zellij-args...]"
   echo "Start a new zellij session from the $name layout."
-  echo "count: number of tool tabs (default 1)."
+  echo "count: number of tool panes in one tab (default 1)."
   exit 0
 fi
 
@@ -57,11 +57,15 @@ if (( count > 1 )); then
   trap 'rm -rf "$layout_dir"' EXIT
   layout_file="$layout_dir/layout.kdl"
   awk -v n="$count" '
-    /tool-tab:begin/ { inblk = 1; blk = ""; next }
-    /tool-tab:end/   { inblk = 0; for (i = 0; i < n; i++) printf "%s", blk; next }
+    /tool-pane:begin/ { inblk = 1; blk = ""; next }
+    /tool-pane:end/ { inblk = 0; for (i = 0; i < n; i++) printf "%s", blk; next }
     inblk            { blk = blk $0 "\n"; next }
                      { print }
   ' "$layout_src" > "$layout_file"
+  swap_src="${layout_src%.kdl}.swap.kdl"
+  if [[ -f $swap_src ]]; then
+    cp "$swap_src" "$layout_dir/layout.swap.kdl"
+  fi
 fi
 
 "$zellij_bin" --new-session-with-layout "$layout_file" "$@"

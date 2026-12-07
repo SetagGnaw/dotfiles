@@ -1,9 +1,22 @@
 layout {
-    pane split_direction="vertical" {
-        pane name="codex" command="codex" {
-            args "--ask-for-approval" "never" "--sandbox" "danger-full-access"
+    // Keep tabs above the panes and controls below, including in new tabs.
+    default_tab_template {
+        pane size=1 borderless=true {
+            plugin location="tab-bar"
         }
-        pane
+        children
+        pane size=1 borderless=true {
+            plugin location="status-bar"
+        }
+    }
+
+    tab {
+        pane split_direction="vertical" {
+            pane name="codex" command="codex" {
+                args "--ask-for-approval" "never" "--sandbox" "danger-full-access"
+            }
+            pane
+        }
     }
 
     // All variants keep `codex` pinned to the leftmost column; only the

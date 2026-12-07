@@ -275,3 +275,6 @@ fi
 unset GIT_PAGER
 # Aqua-managed tools used by projects with aqua.yaml.
 export PATH="${AQUA_ROOT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/aquaproj-aqua}/bin:$PATH"
+
+# envtest binaries for Karpenter tests
+export KUBEBUILDER_ASSETS="$HOME/Library/Application Support/io.kubebuilder.envtest/k8s/1.36.2-darwin-arm64"

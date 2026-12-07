@@ -337,5 +337,14 @@
         "key": "ctrl+cmd+down",
         "command": "workbench.action.moveEditorToBelowGroup",
         "when": "!terminalFocus"
+    },
+    {
+        "key": "cmd+shift+space",
+        "command": "editor.action.triggerSuggest",
+        "when": "editorTextFocus && !editorReadonly && editorLangId == 'terraform'"
+    },
+    {
+        "key": "cmd+k cmd+p",
+        "command": "markdown.preview.toggleLock"
     }
 ]

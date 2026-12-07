@@ -47,18 +47,29 @@ trap 'rm -rf "$layout_dir"' EXIT
 # stacked together with a normal shell named "terminal" at the bottom.
 {
   echo "layout {"
-  echo '    pane stacked=true {'
+  echo '    default_tab_template {'
+  echo '        children'
+  echo '        pane size=1 borderless=true {'
+  echo '            plugin location="tab-bar"'
+  echo '        }'
+  echo '        pane size=1 borderless=true {'
+  echo '            plugin location="status-bar"'
+  echo '        }'
+  echo '    }'
+  echo '    tab {'
+  echo '        pane stacked=true {'
   for ((i = 1; i <= agent_count; i++)); do
-    echo "        pane name=\"$cwd_name\" command=\"claude\" {"
-    echo "            args \"agents\" \"--cwd\" \"$cwd\""
-    echo "        }"
+    echo "            pane name=\"$cwd_name\" command=\"claude\" {"
+    echo "                args \"agents\" \"--cwd\" \"$cwd\""
+    echo "            }"
   done
-  echo '        pane name="terminal"'
-  echo "    }"
-  echo '    pane size=1 borderless=true {'
-  echo '        plugin location="status-bar"'
+  echo '            pane name="terminal"'
+  echo "        }"
   echo "    }"
   echo "}"
 } > "$layout_file"
+
+swap_src="${BASH_SOURCE[0]%/*}/../zellij/layouts/default.swap.kdl"
+cp "$swap_src" "$layout_dir/layout.swap.kdl"
 
 "$zellij_bin" --new-session-with-layout "$layout_file" "$@"

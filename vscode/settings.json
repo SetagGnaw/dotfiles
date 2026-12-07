@@ -57,8 +57,9 @@
   "chat.tools.terminal.autoApprove": {
     "true": true
   },
+  "antigravity.serverArgs": ["--dangerously-skip-permissions"],
   "claudeCode.preferredLocation": "sidebar",
-  "comments.visible": false,
+  "comments.visible": true,
   "code-runner.runInTerminal": true,
   "dart.openDevTools": "flutter",
   "database-client.autoSync": true,
@@ -75,7 +76,7 @@
   "explorer.confirmDragAndDrop": false,
   "explorer.excludeGitIgnore": false,
   //fileNesting
-  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.enabled": false,
   "explorer.fileNesting.expand": false,
   "explorer.fileNesting.patterns": {
     "*": "${basename}_*, ${basename}-*, ${basename}.${extname}.*",
@@ -293,6 +294,19 @@
   ],
   "jupyter.jupyterLaunchTimeout": 300000,
   "terraform.languageServer.enable": true,
+  "[terraform]": {
+    "editor.wordBasedSuggestions": "off",
+    "editor.snippetSuggestions": "none",
+    "editor.quickSuggestions": {
+      "other": true,
+      "comments": false,
+      "strings": true
+    }
+  },
+  "[terraform-vars]": {
+    "editor.wordBasedSuggestions": "off",
+    "editor.snippetSuggestions": "none"
+  },
   "chat.disableAIFeatures": true,
   "go.toolsManagement.autoUpdate": true,
   "gitlens.graph.details.location": "auto",
@@ -330,5 +344,6 @@
   },
   "editor.accessibilitySupport": "off",
   "gitlens.views.commitDetails.files.layout": "list",
-  "clangd.path": "/Users/gateswang/Library/Application Support/Code/User/globalStorage/llvm-vs-code-extensions.vscode-clangd/install/23.1.0/clangd_23.1.0/bin/clangd"
+  "clangd.path": "/Users/gateswang/Library/Application Support/Code/User/globalStorage/llvm-vs-code-extensions.vscode-clangd/install/23.1.0/clangd_23.1.0/bin/clangd",
+  "claudeCode.hideOnboarding": true
 }

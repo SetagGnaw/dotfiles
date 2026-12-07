@@ -1,6 +1,19 @@
 layout {
-    pane split_direction="horizontal" {
-        pane name="claude" command="claude"
-        pane
+    // Keep tabs above the panes and controls below, including in new tabs.
+    default_tab_template {
+        pane size=1 borderless=true {
+            plugin location="tab-bar"
+        }
+        children
+        pane size=1 borderless=true {
+            plugin location="status-bar"
+        }
+    }
+
+    tab {
+        pane split_direction="horizontal" {
+            pane name="claude" command="claude"
+            pane
+        }
     }
 }

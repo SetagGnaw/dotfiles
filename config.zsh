@@ -51,9 +51,11 @@ function rccache(){
 
 function brewsync(){
   _help "$1" \
-    'usage: brewsync' 'Overwrite Config/Brewfile with a fresh brew bundle dump.' && return
+    'usage: brewsync' 'Add installed tools while preserving Brewfile entries.' && return
+  local dump_file
+  dump_file=$(mktemp "${TMPDIR:-/tmp}/brewsync.XXXXXXXX") || return 1
   command brew bundle dump \
-    --file "$CONFIGPATH/Brewfile" \
+    --file "$dump_file" \
     --force \
     --no-describe \
     --formula \
@@ -65,7 +67,27 @@ function brewsync(){
     --cargo \
     --uv \
     --krew \
-    --npm
+    --npm || {
+      command rm -f -- "$dump_file"
+      return 1
+    }
+  command python3 "$CONFIGPATH/.scripts/merge-brewfile.py" \
+    "$CONFIGPATH/Brewfile" "$dump_file"
+  local result=$?
+  command rm -f -- "$dump_file"
+  return "$result"
+}
+
+# Track successful Homebrew installs in the Brewfile for interactive shells.
+function brew(){
+  command brew "$@"
+  local brew_status=$?
+  if (( brew_status == 0 )) && \
+    { [[ "$1" == install || "$1" == reinstall ]] ||
+      [[ "$1" == bundle && ( $# -eq 1 || "$2" == install ) ]]; }; then
+    brewsync || print -u2 'Homebrew succeeded, but Brewfile sync failed.'
+  fi
+  return "$brew_status"
 }
 
 _fn_tagged_lines(){
