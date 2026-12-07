@@ -5,7 +5,6 @@ import re
 import sys
 from pathlib import Path
 
-
 ENTRY = re.compile(
     r"^\s*(tap|brew|cask|mas|vscode|go|cargo|uv|krew|npm)\s+"
     r'''(["'])(.*?)\2'''
