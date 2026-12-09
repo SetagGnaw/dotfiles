@@ -211,3 +211,8 @@ vscode "openai.codex-audio"
 vscode "vsls-contrib.codetour"
 go "github.com/google/ko"
 uv "lightning-sdk"
+tap "argoproj/tap"
+brew "kubernetes-cli@1.35", link: true
+brew "argoproj/tap/kubectl-argo-rollouts", trusted: true
+vscode "ms-kubernetes-tools.kind-vscode"
+brew "stern"
